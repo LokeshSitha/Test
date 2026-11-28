@@ -8,7 +8,8 @@ export const PRODUCTS = [
         badge: "Trending",
         fabric: "100% Breathable Cotton Poplin",
         sizes: ["S", "M", "L", "XL"],
-        image: "https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&fit=crop&w=700&q=80"
+        image: "https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&fit=crop&w=700&q=80",
+        backImage: "https://images.pexels.com/photos/39457556/pexels-photo-39457556.jpeg?auto=compress&cs=tinysrgb&w=700"
       },
       {
         id: "WST-102",
@@ -19,7 +20,8 @@ export const PRODUCTS = [
         badge: "College Fav",
         fabric: "Soft Stretch Knit",
         sizes: ["S", "M", "L"],
-        image: "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=700&q=80"
+        image: "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=700&q=80",
+        backImage: "https://images.pexels.com/photos/7615299/pexels-photo-7615299.jpeg?auto=compress&cs=tinysrgb&w=700"
       },
       {
         id: "WST-103",
@@ -30,7 +32,8 @@ export const PRODUCTS = [
         badge: "Best Fit",
         fabric: "Korean Twill Crepe",
         sizes: ["S", "M", "L", "XL"],
-        image: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=700&q=80"
+        image: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=700&q=80",
+        backImage: "https://images.pexels.com/photos/39457695/pexels-photo-39457695.jpeg?auto=compress&cs=tinysrgb&w=700"
       },
       {
         id: "WST-104",
@@ -41,7 +44,8 @@ export const PRODUCTS = [
         badge: "New Arrival",
         fabric: "Georgette with Lining",
         sizes: ["S", "M", "L", "XL"],
-        image: "https://images.unsplash.com/photo-1564257631407-4deb1f99d992?auto=format&fit=crop&w=700&q=80"
+        image: "https://images.unsplash.com/photo-1564257631407-4deb1f99d992?auto=format&fit=crop&w=700&q=80",
+        backImage: "https://images.pexels.com/photos/31879664/pexels-photo-31879664.jpeg?auto=compress&cs=tinysrgb&w=700"
       },
       {
         id: "WST-105",
@@ -52,7 +56,8 @@ export const PRODUCTS = [
         badge: "New Arrival",
         fabric: "Structured Crepe Blend",
         sizes: ["S", "M", "L", "XL"],
-        image: "https://images.unsplash.com/photo-1768507824651-eb62b16ed112?auto=format&fit=crop&w=700&q=80"
+        image: "https://images.unsplash.com/photo-1768507824651-eb62b16ed112?auto=format&fit=crop&w=700&q=80",
+        backImage: "https://images.pexels.com/photos/39457732/pexels-photo-39457732.jpeg?auto=compress&cs=tinysrgb&w=700"
       },
       {
         id: "WST-106",
@@ -63,7 +68,8 @@ export const PRODUCTS = [
         badge: "Office Edit",
         fabric: "Poly-Viscose Suiting",
         sizes: ["S", "M", "L", "XL"],
-        image: "https://images.unsplash.com/photo-1575926686901-3702c3ec37d3?auto=format&fit=crop&w=700&q=80"
+        image: "https://images.unsplash.com/photo-1575926686901-3702c3ec37d3?auto=format&fit=crop&w=700&q=80",
+        backImage: "https://images.pexels.com/photos/26623734/pexels-photo-26623734.jpeg?auto=compress&cs=tinysrgb&w=700"
       },
       {
         id: "ETH-201",
@@ -74,7 +80,8 @@ export const PRODUCTS = [
         badge: "Bestseller",
         fabric: "Pure Mulmul Cotton + Dupatta",
         sizes: ["S", "M", "L", "XL"],
-        image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=700&q=80"
+        image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=700&q=80",
+        backImage: "https://images.pexels.com/photos/20736194/pexels-photo-20736194.jpeg?auto=compress&cs=tinysrgb&w=700"
       },
       {
         id: "ETH-202",
@@ -85,7 +92,8 @@ export const PRODUCTS = [
         badge: "Festive Pick",
         fabric: "Chanderi Silk Blend",
         sizes: ["M", "L", "XL"],
-        image: "https://images.unsplash.com/photo-1787831536851-7b8e9ef4a18c?auto=format&fit=crop&w=700&q=80"
+        image: "https://images.unsplash.com/photo-1787831536851-7b8e9ef4a18c?auto=format&fit=crop&w=700&q=80",
+        backImage: "https://images.pexels.com/photos/20762226/pexels-photo-20762226.jpeg?auto=compress&cs=tinysrgb&w=700"
       },
       {
         id: "ETH-203",
@@ -96,7 +104,8 @@ export const PRODUCTS = [
         badge: "Limited Set",
         fabric: "Rayon Slub with Foil Mirror",
         sizes: ["S", "M", "L", "XL"],
-        image: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=700&q=80"
+        image: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=700&q=80",
+        backImage: "https://images.pexels.com/photos/39457815/pexels-photo-39457815.jpeg?auto=compress&cs=tinysrgb&w=700"
       },
       {
         id: "ETH-204",
@@ -107,7 +116,8 @@ export const PRODUCTS = [
         badge: "New Arrival",
         fabric: "Georgette Hand-Touch Embroidery",
         sizes: ["S", "M", "L"],
-        image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=80"
+        image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=80",
+        backImage: "https://images.pexels.com/photos/32515963/pexels-photo-32515963.jpeg?auto=compress&cs=tinysrgb&w=700"
       },
       {
         id: "OCC-301",
@@ -118,7 +128,8 @@ export const PRODUCTS = [
         badge: "Wedding Edit",
         fabric: "Net & Satin Flared Can-Can",
         sizes: ["S", "M", "L", "XL"],
-        image: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=700&q=80"
+        image: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=700&q=80",
+        backImage: "https://images.pexels.com/photos/13820312/pexels-photo-13820312.jpeg?auto=compress&cs=tinysrgb&w=700"
       },
       {
         id: "OCC-302",
@@ -129,7 +140,8 @@ export const PRODUCTS = [
         badge: "Statement Piece",
         fabric: "Micro Velvet + Organza Dupatta",
         sizes: ["M", "L", "XL"],
-        image: "https://images.unsplash.com/photo-1609357605129-26f69add5d6e?auto=format&fit=crop&w=700&q=80"
+        image: "https://images.unsplash.com/photo-1609357605129-26f69add5d6e?auto=format&fit=crop&w=700&q=80",
+        backImage: "https://images.pexels.com/photos/13192066/pexels-photo-13192066.jpeg?auto=compress&cs=tinysrgb&w=700"
       },
       {
         id: "OCC-303",
@@ -140,7 +152,8 @@ export const PRODUCTS = [
         badge: "Only 1 Set Left",
         fabric: "Raw Silk with Pearl Work",
         sizes: ["S", "M", "L"],
-        image: "https://images.unsplash.com/photo-1594463750939-ebb28c3f7f75?auto=format&fit=crop&w=700&q=80"
+        image: "https://images.unsplash.com/photo-1594463750939-ebb28c3f7f75?auto=format&fit=crop&w=700&q=80",
+        backImage: "https://images.pexels.com/photos/37628619/pexels-photo-37628619.jpeg?auto=compress&cs=tinysrgb&w=700"
       },
       {
         id: "OCC-304",
@@ -151,7 +164,8 @@ export const PRODUCTS = [
         badge: "Party Ready",
         fabric: "Lycra Shimmer Pre-Draped",
         sizes: ["S", "M", "L", "XL"],
-        image: "https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=700&q=80"
+        image: "https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=700&q=80",
+        backImage: "https://images.pexels.com/photos/20730761/pexels-photo-20730761.jpeg?auto=compress&cs=tinysrgb&w=700"
       },
       {
         id: "OCC-305",
@@ -162,7 +176,8 @@ export const PRODUCTS = [
         badge: "Glam Night",
         fabric: "Sequin Mesh & Satin Lining",
         sizes: ["S", "M", "L", "XL"],
-        image: "https://images.unsplash.com/photo-1765229280941-696a549bb3dc?auto=format&fit=crop&w=700&q=80"
+        image: "https://images.unsplash.com/photo-1765229280941-696a549bb3dc?auto=format&fit=crop&w=700&q=80",
+        backImage: "https://images.pexels.com/photos/6580492/pexels-photo-6580492.jpeg?auto=compress&cs=tinysrgb&w=700"
       },
       {
         id: "OCC-306",
@@ -173,6 +188,7 @@ export const PRODUCTS = [
         badge: "Limited Set",
         fabric: "Hand-Beaded Chiffon",
         sizes: ["S", "M", "L"],
-        image: "https://images.unsplash.com/photo-1786529745857-b14e9f06cadf?auto=format&fit=crop&w=700&q=80"
+        image: "https://images.unsplash.com/photo-1786529745857-b14e9f06cadf?auto=format&fit=crop&w=700&q=80",
+        backImage: "https://images.pexels.com/photos/17703270/pexels-photo-17703270.jpeg?auto=compress&cs=tinysrgb&w=700"
       }
     ];

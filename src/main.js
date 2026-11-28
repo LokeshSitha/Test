@@ -18,6 +18,201 @@ import { PRODUCTS } from "./products.js";
       selectedSizes[p.id] = p.sizes.includes("M") ? "M" : p.sizes[0];
     });
 
+    let wishlist = JSON.parse(localStorage.getItem("aura_boutique_wishlist") || "[]");
+    let soundEnabled = localStorage.getItem("aura_sound_enabled") !== "false";
+    let audioCtx = null;
+    let quickViewProductId = null;
+    let revealObserver = null;
+    const backViewIds = new Set();
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return null;
+        audioCtx = new AudioCtor();
+      }
+      return audioCtx;
+    }
+
+    function playClick(kind = "tap") {
+      if (!soundEnabled) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+
+      const now = ctx.currentTime;
+      const isAdd = kind === "add";
+      const noiseLength = Math.ceil(ctx.sampleRate * (isAdd ? 0.045 : 0.028));
+      const buffer = ctx.createBuffer(1, noiseLength, ctx.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) {
+        const decay = 1 - i / samples.length;
+        samples[i] = (Math.random() * 2 - 1) * decay * decay;
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const noiseFilter = ctx.createBiquadFilter();
+      noiseFilter.type = "highpass";
+      noiseFilter.frequency.value = isAdd ? 900 : 1400;
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(isAdd ? 0.055 : 0.035, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + (isAdd ? 0.045 : 0.028));
+      noise.connect(noiseFilter).connect(noiseGain).connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + (isAdd ? 0.05 : 0.033));
+
+      const starts = { tap: 620, add: 720, open: 560, close: 440 };
+      const ends = { tap: 460, add: 1080, open: 860, close: 260 };
+      const tone = ctx.createOscillator();
+      const toneGain = ctx.createGain();
+      tone.type = "sine";
+      tone.frequency.setValueAtTime(starts[kind] || starts.tap, now);
+      tone.frequency.exponentialRampToValueAtTime(ends[kind] || ends.tap, now + 0.09);
+      toneGain.gain.setValueAtTime(0.0001, now);
+      toneGain.gain.exponentialRampToValueAtTime(isAdd ? 0.055 : 0.035, now + 0.01);
+      toneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+      tone.connect(toneGain).connect(ctx.destination);
+      tone.start(now);
+      tone.stop(now + 0.14);
+
+      if (isAdd) {
+        const chime = ctx.createOscillator();
+        const chimeGain = ctx.createGain();
+        chime.type = "sine";
+        chime.frequency.setValueAtTime(990, now + 0.07);
+        chimeGain.gain.setValueAtTime(0.0001, now + 0.07);
+        chimeGain.gain.exponentialRampToValueAtTime(0.04, now + 0.09);
+        chimeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+        chime.connect(chimeGain).connect(ctx.destination);
+        chime.start(now + 0.07);
+        chime.stop(now + 0.21);
+      }
+    }
+
+    function updateSoundToggleUI() {
+      const onIcon = document.getElementById("sound-icon-on");
+      const offIcon = document.getElementById("sound-icon-off");
+      const button = document.getElementById("sound-toggle");
+      if (!onIcon || !offIcon || !button) return;
+      onIcon.classList.toggle("hidden", !soundEnabled);
+      offIcon.classList.toggle("hidden", soundEnabled);
+      button.setAttribute("aria-label", soundEnabled ? "Mute click sounds" : "Unmute click sounds");
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("aura_sound_enabled", String(soundEnabled));
+      updateSoundToggleUI();
+      if (soundEnabled) playClick("open");
+    }
+
+    function observeReveals(root = document) {
+      const targets = root.querySelectorAll(".reveal:not(.is-visible)");
+      if (!revealObserver) {
+        if (!("IntersectionObserver" in window)) {
+          targets.forEach(el => el.classList.add("is-visible"));
+          return;
+        }
+        revealObserver = new IntersectionObserver((entries, observer) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              const el = entry.target;
+              el.classList.add("is-visible");
+              setTimeout(() => { el.style.transitionDelay = "0ms"; }, 900);
+              observer.unobserve(el);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+      }
+      targets.forEach(el => revealObserver.observe(el));
+    }
+
+    function initScrollEffects() {
+      const progress = document.getElementById("scroll-progress");
+      const header = document.getElementById("site-header");
+      const backToTop = document.getElementById("back-to-top");
+      const parallax = document.querySelector(".parallax-media");
+      let ticking = false;
+
+      function update() {
+        const y = window.scrollY || window.pageYOffset || 0;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        progress.style.width = `${max > 0 ? Math.min(100, (y / max) * 100) : 0}%`;
+        header.classList.toggle("is-scrolled", y > 12);
+        backToTop.classList.toggle("is-visible", y > 600);
+
+        if (parallax) {
+          const rect = parallax.parentElement.getBoundingClientRect();
+          if (rect.bottom > 0 && rect.top < window.innerHeight) {
+            const offset = (rect.top + rect.height / 2 - window.innerHeight / 2) * -0.08;
+            parallax.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0) scale(1.08)`;
+          }
+        }
+        ticking = false;
+      }
+
+      window.addEventListener("scroll", () => {
+        if (!ticking) {
+          requestAnimationFrame(update);
+          ticking = true;
+        }
+      }, { passive: true });
+      window.addEventListener("resize", update);
+      update();
+      observeReveals();
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function initInteractions() {
+      document.addEventListener("click", event => {
+        const target = event.target.closest("button, a[href], select, [role='button']");
+        if (!target) return;
+        const sound = target.dataset.sound;
+        if (sound !== "none") playClick(sound || "tap");
+
+        if (target.tagName === "BUTTON" || target.tagName === "A") {
+          const rect = target.getBoundingClientRect();
+          const ripple = document.createElement("span");
+          const size = Math.max(rect.width, rect.height);
+          ripple.className = "ripple";
+          ripple.style.width = `${size}px`;
+          ripple.style.height = `${size}px`;
+          ripple.style.left = `${event.clientX - rect.left - size / 2}px`;
+          ripple.style.top = `${event.clientY - rect.top - size / 2}px`;
+          if (getComputedStyle(target).position === "static") target.style.position = "relative";
+          const layer = document.createElement("span");
+          layer.style.cssText = "position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;";
+          layer.appendChild(ripple);
+          target.appendChild(layer);
+          setTimeout(() => layer.remove(), 600);
+        }
+      });
+
+      document.addEventListener("keydown", event => {
+        if (event.key !== "Escape") return;
+        const wasOpen =
+          !document.getElementById("quick-view-modal").classList.contains("hidden") ||
+          !document.getElementById("settings-modal").classList.contains("hidden") ||
+          !document.getElementById("cart-overlay").classList.contains("hidden");
+        closeQuickView();
+        toggleCart(false);
+        toggleSettingsModal(false);
+        if (wasOpen) playClick("close");
+      });
+    }
+
+    function updateBodyLock() {
+      const anyOpen =
+        !document.getElementById("cart-overlay").classList.contains("hidden") ||
+        !document.getElementById("settings-modal").classList.contains("hidden") ||
+        !document.getElementById("quick-view-modal").classList.contains("hidden");
+      document.body.classList.toggle("overflow-hidden", anyOpen);
+    }
+
     // 4. Render Product Cards
     function renderProducts() {
       const grid = document.getElementById("product-grid");
@@ -26,7 +221,8 @@ import { PRODUCTS } from "./products.js";
       const sortBy = document.getElementById("sort-select").value;
 
       let filtered = PRODUCTS.filter(p => {
-        const matchesCat = activeCategory === "All" || p.category === activeCategory;
+        const matchesCat = activeCategory === "All" ||
+          (activeCategory === "Wishlist" ? wishlist.includes(p.id) : p.category === activeCategory);
         const matchesQuery =
           p.name.toLowerCase().includes(searchQuery) ||
           p.category.toLowerCase().includes(searchQuery) ||
@@ -47,7 +243,7 @@ import { PRODUCTS } from "./products.js";
       }
 
       emptyState.classList.add("hidden");
-      grid.innerHTML = filtered.map(product => {
+      grid.innerHTML = filtered.map((product, index) => {
         const discountPct = Math.round(((product.mrp - product.price) / product.mrp) * 100);
         const currentSize = selectedSizes[product.id];
 
@@ -68,24 +264,65 @@ import { PRODUCTS } from "./products.js";
           `;
         }).join("");
 
+        const isWished = wishlist.includes(product.id);
+        const stagger = (index % 8) * 55;
+
         return `
-          <article class="animate-card bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group">
+          <article class="reveal bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group" style="transition-delay: ${stagger}ms">
             <div>
               <!-- Product Image -->
-              <div class="relative aspect-[4/5] bg-stone-100 overflow-hidden">
+              <div class="product-media relative aspect-[4/5] bg-stone-100 overflow-hidden ${backViewIds.has(product.id) ? "show-back" : ""}" data-product-id="${product.id}">
                 <img
                   src="${product.image}"
                   onerror="this.src='https://placehold.co/600x750/F2ECE4/9F3A55?text=${encodeURIComponent(product.name)}'"
                   alt="${product.name}"
                   loading="lazy"
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  class="product-photo front-photo"
                 />
+                <img
+                  src="${product.backImage}"
+                  onerror="this.src='https://placehold.co/600x750/F2ECE4/9F3A55?text=Back+View'"
+                  alt="${product.name} back view"
+                  loading="lazy"
+                  class="product-photo back-photo"
+                />
+                <button
+                  type="button"
+                  onclick="toggleCardView('${product.id}')"
+                  aria-label="Toggle front and back view"
+                  class="absolute bottom-3 left-3 z-10 bg-white/95 text-brand-ink text-[10px] font-bold px-2.5 py-1.5 rounded-full shadow-sm hover:text-brand-rose transition"
+                >
+                  ${backViewIds.has(product.id) ? "Front View" : "Back View"}
+                </button>
+                <button
+                  type="button"
+                  onclick="openQuickView('${product.id}')"
+                  data-sound="open"
+                  aria-label="Quick view ${product.name}"
+                  class="absolute inset-0 flex items-end justify-center bg-brand-ink/0 hover:bg-brand-ink/10 transition-colors"
+                >
+                  <span class="translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 bg-white/95 text-brand-ink text-[11px] font-bold px-4 py-2 rounded-full shadow-sm mb-3">
+                    Quick View
+                  </span>
+                </button>
                 <span class="absolute top-3 left-3 bg-white/95 backdrop-blur-xs text-brand-ink text-[11px] font-bold px-3 py-1 rounded-full shadow-xs">
                   ${product.badge}
                 </span>
                 <span class="absolute top-3 right-3 bg-brand-rose text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
                   ${discountPct}% OFF
                 </span>
+                <button
+                  type="button"
+                  onclick="toggleWishlist('${product.id}')"
+                  data-wish-id="${product.id}"
+                  aria-pressed="${isWished}"
+                  aria-label="${isWished ? 'Remove from' : 'Save to'} wishlist"
+                  class="absolute bottom-3 right-3 z-10 w-9 h-9 rounded-full bg-white/95 backdrop-blur-xs shadow-sm flex items-center justify-center transition hover:scale-110 ${isWished ? 'text-brand-rose' : 'text-brand-muted hover:text-brand-rose'}"
+                >
+                  <svg class="w-4 h-4" fill="${isWished ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1.1 1.1L12 21l7.7-7.5 1.1-1.1a5.5 5.5 0 000-7.8z" />
+                  </svg>
+                </button>
               </div>
 
               <!-- Product Details -->
@@ -120,6 +357,7 @@ import { PRODUCTS } from "./products.js";
               <button
                 type="button"
                 onclick="addToCart('${product.id}')"
+                data-sound="add"
                 class="w-full bg-brand-cream hover:bg-brand-rose text-brand-ink hover:text-white border border-stone-200 hover:border-brand-rose font-semibold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2"
               >
                 <span>+ Add to Bag (${currentSize})</span>
@@ -128,6 +366,7 @@ import { PRODUCTS } from "./products.js";
           </article>
         `;
       }).join("");
+      observeReveals(grid);
     }
 
     // 5. Category & Size Interactions
@@ -151,6 +390,130 @@ import { PRODUCTS } from "./products.js";
 
     function selectSize(productId, size) {
       selectedSizes[productId] = size;
+      renderProducts();
+    }
+
+    function toggleCardView(productId) {
+      if (backViewIds.has(productId)) {
+        backViewIds.delete(productId);
+      } else {
+        backViewIds.add(productId);
+      }
+      const media = document.querySelector(`.product-media[data-product-id="${productId}"]`);
+      if (!media) return;
+      const showBack = backViewIds.has(productId);
+      media.classList.toggle("show-back", showBack);
+      const button = media.querySelector("button[aria-label='Toggle front and back view']");
+      if (button) button.textContent = showBack ? "Front View" : "Back View";
+    }
+
+    function saveWishlist() {
+      localStorage.setItem("aura_boutique_wishlist", JSON.stringify(wishlist));
+      const pillCount = document.getElementById("wishlist-count");
+      const headerCount = document.getElementById("header-wish-count");
+      if (pillCount) pillCount.textContent = wishlist.length;
+      if (headerCount) headerCount.textContent = wishlist.length;
+    }
+
+    function toggleWishlist(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      const name = product ? product.name : "Outfit";
+      const idx = wishlist.indexOf(productId);
+      if (idx >= 0) {
+        wishlist.splice(idx, 1);
+        showToast(`Removed "${name}" from saved outfits`);
+      } else {
+        wishlist.push(productId);
+        showToast(`Saved "${name}" for later`);
+      }
+      saveWishlist();
+      renderProducts();
+    }
+
+    function showWishlist() {
+      filterCategory("Wishlist");
+      document.getElementById("collection").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function renderQuickViewSizes(product) {
+      const container = document.getElementById("qv-sizes");
+      container.innerHTML = product.sizes.map(sz => {
+        const active = sz === selectedSizes[product.id];
+        return `
+          <button
+            type="button"
+            onclick="setQuickViewSize('${product.id}', '${sz}')"
+            class="w-9 h-9 rounded-lg text-xs font-bold transition border ${
+              active
+                ? "bg-brand-ink text-white border-brand-ink shadow-xs"
+                : "bg-brand-cream text-brand-ink border-stone-200 hover:border-brand-rose"
+            }"
+          >${sz}</button>
+        `;
+      }).join("");
+    }
+
+    function openQuickView(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+      quickViewProductId = productId;
+
+      const image = document.getElementById("qv-image");
+      image.src = product.image;
+      image.alt = product.name;
+      image.onerror = function () {
+        this.src = `https://placehold.co/600x750/F2ECE4/9F3A55?text=${encodeURIComponent(product.name)}`;
+      };
+      const backImage = document.getElementById("qv-back-image");
+      backImage.src = product.backImage;
+      backImage.alt = `${product.name} back view`;
+      backImage.onerror = function () {
+        this.src = "https://placehold.co/600x750/F2ECE4/9F3A55?text=Back+View";
+      };
+      const media = document.getElementById("qv-media");
+      media.classList.toggle("show-back", backViewIds.has(productId));
+      document.getElementById("qv-view-label").textContent = backViewIds.has(productId) ? "Front View" : "Back View";
+      document.getElementById("qv-category").textContent = product.category;
+      document.getElementById("qv-name").textContent = product.name;
+      document.getElementById("qv-fabric").textContent = product.fabric;
+      document.getElementById("qv-price").innerHTML =
+        `<span>₹${product.price.toLocaleString("en-IN")}</span>` +
+        `<span class="text-sm text-brand-muted line-through">₹${product.mrp.toLocaleString("en-IN")}</span>`;
+      renderQuickViewSizes(product);
+
+      const modal = document.getElementById("quick-view-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      updateBodyLock();
+    }
+
+    function closeQuickView() {
+      const modal = document.getElementById("quick-view-modal");
+      if (modal.classList.contains("hidden")) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      quickViewProductId = null;
+      updateBodyLock();
+    }
+
+    function toggleQuickViewImage() {
+      if (!quickViewProductId) return;
+      toggleCardView(quickViewProductId);
+      const showBack = backViewIds.has(quickViewProductId);
+      document.getElementById("qv-media").classList.toggle("show-back", showBack);
+      document.getElementById("qv-view-label").textContent = showBack ? "Front View" : "Back View";
+    }
+
+    function setQuickViewSize(productId, size) {
+      selectedSizes[productId] = size;
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (product) renderQuickViewSizes(product);
+    }
+
+    function addToCartFromQuickView() {
+      if (!quickViewProductId) return;
+      addToCart(quickViewProductId);
+      closeQuickView();
       renderProducts();
     }
 
@@ -265,6 +628,7 @@ import { PRODUCTS } from "./products.js";
         overlay.classList.add("hidden");
         drawer.classList.add("translate-x-full");
       }
+      updateBodyLock();
     }
 
     // 7. Direct WhatsApp Checkout Integration
@@ -309,6 +673,7 @@ import { PRODUCTS } from "./products.js";
       } else {
         modal.classList.add("hidden");
       }
+      updateBodyLock();
     }
 
     function saveStoreSettings() {
@@ -339,6 +704,10 @@ import { PRODUCTS } from "./products.js";
     window.addEventListener("DOMContentLoaded", () => {
       renderProducts();
       updateCartUI();
+      saveWishlist();
+      updateSoundToggleUI();
+      initInteractions();
+      initScrollEffects();
     });
   
 
@@ -356,5 +725,15 @@ Object.assign(window, {
   openDirectWhatsAppInquiry,
   toggleSettingsModal,
   saveStoreSettings,
-  showToast
+  showToast,
+  toggleSound,
+  toggleWishlist,
+  showWishlist,
+  toggleCardView,
+  toggleQuickViewImage,
+  openQuickView,
+  closeQuickView,
+  setQuickViewSize,
+  addToCartFromQuickView,
+  scrollToTop
 });

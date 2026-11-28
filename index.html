@@ -10,13 +10,15 @@
   <script type="module" src="/src/main.js"></script>
 </head>
 <body class="bg-brand-cream text-brand-ink font-sans antialiased selection:bg-brand-rose selection:text-white">
+  <div id="scroll-progress" class="fixed top-0 left-0 h-0.5 w-0 bg-brand-rose z-[70]"></div>
+
   <!-- Top Announcement Bar -->
   <div class="bg-brand-ink text-brand-cream text-xs sm:text-sm py-2 px-4 text-center tracking-wide">
     <span>✨ Grand Launch Offer: Flat 10–11% OFF + 10% Extra Student ID Discount on Weekdays in Anantapur!</span>
   </div>
 
   <!-- Sticky Header & Navigation -->
-  <header class="sticky top-0 z-40 bg-brand-cream/95 backdrop-blur-md border-b border-stone-200/80">
+  <header id="site-header" class="sticky top-0 z-40 bg-brand-cream/95 backdrop-blur-md border-b border-stone-200/80 transition-shadow duration-300">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
       <!-- Brand Logo -->
       <a href="#" class="flex items-center gap-2.5 group">
@@ -38,8 +40,36 @@
         <a href="#visit-store" class="hover:text-brand-rose transition">Visit Store</a>
       </nav>
 
-      <!-- Right Actions: Store Config & Cart Trigger -->
+      <!-- Right Actions: Sound, Wishlist, Store Config & Cart Trigger -->
       <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          id="sound-toggle"
+          onclick="toggleSound()"
+          data-sound="none"
+          aria-label="Toggle click sounds"
+          title="Toggle click sounds"
+          class="p-2.5 rounded-xl border border-stone-200 bg-white text-brand-muted hover:text-brand-rose hover:border-brand-rose transition"
+        >
+          <svg id="sound-icon-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" />
+          </svg>
+          <svg id="sound-icon-off" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5zM16 9l5 6M21 9l-5 6" />
+          </svg>
+        </button>
+
+        <button
+          onclick="showWishlist()"
+          aria-label="View saved outfits"
+          title="Saved outfits"
+          class="relative p-2.5 rounded-xl border border-stone-200 bg-white text-brand-muted hover:text-brand-rose hover:border-brand-rose transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1.1 1.1L12 21l7.7-7.5 1.1-1.1a5.5 5.5 0 000-7.8z" />
+          </svg>
+          <span id="header-wish-count" class="absolute -top-1.5 -right-1.5 bg-brand-rose text-white text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center">0</span>
+        </button>
+
         <!-- Quick Store WhatsApp Number Setup Trigger (for Store Owner convenience) -->
         <button
           onclick="toggleSettingsModal(true)"
@@ -56,6 +86,7 @@
         <!-- Shopping Bag Button -->
         <button
           onclick="toggleCart(true)"
+          data-sound="open"
           aria-label="Open shopping bag"
           class="relative flex items-center gap-2 bg-brand-ink hover:bg-brand-rose text-white px-3.5 sm:px-4 py-2.5 rounded-xl font-medium text-sm transition shadow-sm"
         >
@@ -75,17 +106,17 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         <!-- Hero Text -->
         <div class="lg:col-span-7 space-y-6">
-          <div class="inline-flex items-center gap-2 bg-white/90 border border-stone-200 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide text-brand-rose shadow-sm">
+          <div class="reveal inline-flex items-center gap-2 bg-white/90 border border-stone-200 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide text-brand-rose shadow-sm">
             <span class="w-2 h-2 rounded-full bg-brand-rose animate-pulse"></span>
             CURATED EXCLUSIVELY FOR ANANTAPUR
           </div>
-          <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-brand-ink leading-[1.1]">
+          <h1 class="reveal font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-brand-ink leading-[1.1]">
             Boutique Styles That Turn Every Street Into a Runway.
           </h1>
-          <p class="text-brand-muted text-base sm:text-lg max-w-2xl leading-relaxed">
+          <p class="reveal text-brand-muted text-base sm:text-lg max-w-2xl leading-relaxed">
             Discover handpicked Korean-fit western wear, breathable festive kurtis, and statement occasion gowns. Limited single-set pieces per design—so your outfit stays uniquely yours.
           </p>
-          <div class="flex flex-wrap items-center gap-3 pt-1">
+          <div class="reveal flex flex-wrap items-center gap-3 pt-1">
             <a href="#collection" class="bg-brand-rose hover:bg-brand-rose-dark text-white px-6 py-3.5 rounded-xl font-semibold text-sm sm:text-base shadow-md shadow-brand-rose/20 transition">
               Explore New Arrivals
             </a>
@@ -94,7 +125,7 @@
             </a>
           </div>
           <!-- Trust Badges -->
-          <div class="grid grid-cols-3 gap-3 sm:gap-6 pt-4 border-t border-stone-300/60 max-w-xl">
+          <div class="reveal grid grid-cols-3 gap-3 sm:gap-6 pt-4 border-t border-stone-300/60 max-w-xl">
             <div>
               <p class="font-bold text-brand-ink text-sm sm:text-base">₹799 – ₹2,699</p>
               <p class="text-xs text-brand-muted">Honest Boutique Pricing</p>
@@ -111,14 +142,14 @@
         </div>
 
         <!-- Hero Visual Collage Card -->
-        <div class="lg:col-span-5">
+        <div class="reveal reveal-right lg:col-span-5">
           <div class="relative rounded-3xl overflow-hidden bg-white p-3 shadow-xl border border-stone-200/80">
             <div class="aspect-[4/4] sm:aspect-[4/3] lg:aspect-[4/4] rounded-2xl overflow-hidden relative bg-stone-200">
               <img
                 src="https://images.unsplash.com/photo-1787831536851-7b8e9ef4a18c?auto=format&fit=crop&w=900&q=80"
                 onerror="this.src='https://placehold.co/800x800/F2ECE4/9F3A55?text=L2M+Womens+shoppy+Collection'"
                 alt="Curated Ethnic and Western Women's Fashion"
-                class="w-full h-full object-cover"
+                class="parallax-media w-full h-full object-cover"
               />
               <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent"></div>
               <div class="absolute bottom-4 left-4 right-4 text-white flex items-end justify-between gap-3">
@@ -127,7 +158,7 @@
                   <p class="font-serif text-2xl font-bold mt-1">Anarkali & Co-ord Sets</p>
                   <p class="text-xs text-stone-200">Starting at ₹1,249 • Kovur Nagar, Anantapur</p>
                 </div>
-                <button onclick="filterCategory('Ethnic & Festive'); document.getElementById('collection').scrollIntoView();" class="bg-white text-brand-ink hover:bg-brand-cream px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 shadow">
+                <button data-sound="open" onclick="filterCategory('Ethnic & Festive'); document.getElementById('collection').scrollIntoView();" class="bg-white text-brand-ink hover:bg-brand-cream px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 shadow">
                   Shop Edit →
                 </button>
               </div>
@@ -142,13 +173,13 @@
   <main id="collection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
     <!-- Section Header + Search -->
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-      <div>
+      <div class="reveal">
         <span class="text-xs font-bold uppercase tracking-[0.18em] text-brand-rose">Curated Lookbook</span>
         <h2 class="font-serif text-3xl sm:text-4xl font-bold text-brand-ink mt-1">Shop Exclusive Designs</h2>
       </div>
 
       <!-- Search & Sort Controls -->
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+      <div class="reveal flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
         <div class="relative">
           <input
             id="search-input"
@@ -175,9 +206,12 @@
     </div>
 
     <!-- Category Filter Pills -->
-    <div class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-4 mb-6" id="category-tabs">
+    <div class="reveal flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-4 mb-6" id="category-tabs">
       <button onclick="filterCategory('All')" data-cat="All" class="cat-btn active px-5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-brand-ink text-white shadow-sm">
         All Collection (12)
+      </button>
+      <button onclick="filterCategory('Wishlist')" data-cat="Wishlist" class="cat-btn px-5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-white text-brand-ink border border-stone-200 hover:border-brand-rose">
+        Saved Outfits (<span id="wishlist-count">0</span>)
       </button>
       <button onclick="filterCategory('Trendy Western')" data-cat="Trendy Western" class="cat-btn px-5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-white text-brand-ink border border-stone-200 hover:border-brand-rose">
         Trendy Western Wear
@@ -209,7 +243,7 @@
   <section id="visit-store" class="bg-brand-sand border-t border-stone-200/80 py-14">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-stone-200/80 grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
-        <div class="lg:col-span-2 space-y-4">
+        <div class="reveal lg:col-span-2 space-y-4">
           <span class="text-xs font-bold uppercase tracking-widest text-brand-rose">Visit Our Anantapur Boutique</span>
           <h3 class="font-serif text-3xl sm:text-4xl font-bold text-brand-ink">Try Before You Buy or Book via WhatsApp</h3>
           <p class="text-brand-muted text-sm sm:text-base leading-relaxed">
@@ -226,12 +260,12 @@
             </div>
           </div>
         </div>
-        <div class="bg-brand-ink text-brand-cream p-6 sm:p-7 rounded-2xl space-y-4">
+        <div class="reveal reveal-right bg-brand-ink text-brand-cream p-6 sm:p-7 rounded-2xl space-y-4">
           <p class="font-serif text-2xl font-bold">Join Our WhatsApp VIP Club</p>
           <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
             Get photos of fresh Bengaluru & Surat arrivals 24 hours before they hit the store racks. Limited 1 piece per size!
           </p>
-          <button onclick="openDirectWhatsAppInquiry()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-lg">
+          <button onclick="openDirectWhatsAppInquiry()" data-sound="open" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-lg">
             <span>💬 Chat on WhatsApp Now</span>
           </button>
         </div>
@@ -307,6 +341,7 @@
       <!-- WhatsApp Order Button -->
       <button
         onclick="checkoutViaWhatsApp()"
+        data-sound="add"
         class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl text-sm sm:text-base shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition"
       >
         <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
@@ -342,6 +377,45 @@
       </div>
     </div>
   </div>
+
+  <!-- Product Quick View Modal -->
+  <div id="quick-view-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+    <div id="quick-view-panel" class="animate-modal bg-white rounded-3xl w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl border border-stone-200 p-5 sm:p-7">
+      <div class="flex items-start justify-between gap-4 mb-5">
+        <span class="text-xs font-bold uppercase tracking-[0.18em] text-brand-rose">Boutique Quick View</span>
+        <button onclick="closeQuickView()" data-sound="close" class="p-2 rounded-xl hover:bg-stone-100 text-brand-muted" aria-label="Close quick view">✕</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div id="qv-media" class="qv-media relative rounded-2xl overflow-hidden bg-stone-100 aspect-[4/5]">
+          <img id="qv-image" src="" alt="" class="product-photo front-photo" />
+          <img id="qv-back-image" src="" alt="" class="product-photo back-photo" />
+          <button onclick="toggleQuickViewImage()" data-sound="tap" class="absolute bottom-3 left-3 z-10 bg-white/95 text-brand-ink text-[10px] font-bold px-3 py-2 rounded-full shadow-sm hover:text-brand-rose transition">
+            <span id="qv-view-label">Back View</span>
+          </button>
+        </div>
+        <div class="space-y-4">
+          <p id="qv-category" class="text-[11px] font-semibold uppercase tracking-wider text-brand-rose"></p>
+          <h3 id="qv-name" class="font-serif text-3xl font-bold text-brand-ink leading-snug"></h3>
+          <p id="qv-fabric" class="text-sm text-brand-muted"></p>
+          <div id="qv-price" class="flex items-baseline gap-3 text-lg font-bold text-brand-ink"></div>
+          <div>
+            <p class="text-[11px] font-semibold text-brand-muted mb-2">Select Size</p>
+            <div id="qv-sizes" class="flex items-center gap-2"></div>
+          </div>
+          <button onclick="addToCartFromQuickView()" data-sound="add" class="w-full bg-brand-rose hover:bg-brand-rose-dark text-white font-semibold py-3.5 rounded-xl text-sm transition">
+            Add to Bag
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back to Top -->
+  <button id="back-to-top" onclick="scrollToTop()" data-sound="tap" aria-label="Back to top" class="fixed bottom-5 right-5 z-40 w-11 h-11 rounded-full bg-brand-ink text-white shadow-lg flex items-center justify-center transition-all duration-300 opacity-0 translate-y-3 pointer-events-none hover:bg-brand-rose">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M5 12l7-7 7 7" />
+    </svg>
+  </button>
 
   <!-- Non-blocking Toast Notification -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-brand-ink text-white px-5 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-300">
