@@ -11,6 +11,7 @@
 </head>
 <body class="bg-brand-cream text-brand-ink font-sans antialiased selection:bg-brand-rose selection:text-white">
   <div id="scroll-progress" class="fixed top-0 left-0 h-0.5 w-0 bg-brand-rose z-[70]"></div>
+  <div id="face-cursor" aria-hidden="true"><span>👩</span></div>
 
   <!-- Top Announcement Bar -->
   <div class="bg-brand-ink text-brand-cream text-xs sm:text-sm py-2 px-4 text-center tracking-wide">
@@ -389,7 +390,7 @@
         <div id="qv-media" class="qv-media relative rounded-2xl overflow-hidden bg-stone-100 aspect-[4/5]">
           <img id="qv-image" src="" alt="" class="product-photo front-photo" />
           <img id="qv-back-image" src="" alt="" class="product-photo back-photo" />
-          <button onclick="toggleQuickViewImage()" data-sound="tap" class="absolute bottom-3 left-3 z-10 bg-white/95 text-brand-ink text-[10px] font-bold px-3 py-2 rounded-full shadow-sm hover:text-brand-rose transition">
+          <button onclick="toggleQuickViewImage()" data-sound="tick" class="absolute bottom-3 left-3 z-10 bg-white/95 text-brand-ink text-[10px] font-bold px-3 py-2 rounded-full shadow-sm hover:text-brand-rose transition">
             <span id="qv-view-label">Back View</span>
           </button>
         </div>

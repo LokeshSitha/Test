@@ -41,9 +41,11 @@ import { PRODUCTS } from "./products.js";
       if (ctx.state === "suspended") ctx.resume().catch(() => {});
 
       const now = ctx.currentTime;
+      const isTick = kind === "tick";
       const isAdd = kind === "add";
-      const noiseLength = Math.ceil(ctx.sampleRate * (isAdd ? 0.045 : 0.028));
-      const buffer = ctx.createBuffer(1, noiseLength, ctx.sampleRate);
+      const noiseDuration = isTick ? 0.016 : isAdd ? 0.04 : 0.026;
+      const noiseLevel = isTick ? 0.012 : isAdd ? 0.04 : 0.025;
+      const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * noiseDuration), ctx.sampleRate);
       const samples = buffer.getChannelData(0);
       for (let i = 0; i < samples.length; i++) {
         const decay = 1 - i / samples.length;
@@ -53,28 +55,31 @@ import { PRODUCTS } from "./products.js";
       const noise = ctx.createBufferSource();
       noise.buffer = buffer;
       const noiseFilter = ctx.createBiquadFilter();
-      noiseFilter.type = "highpass";
-      noiseFilter.frequency.value = isAdd ? 900 : 1400;
+      noiseFilter.type = "lowpass";
+      noiseFilter.frequency.value = isTick ? 2200 : 1800;
       const noiseGain = ctx.createGain();
-      noiseGain.gain.setValueAtTime(isAdd ? 0.055 : 0.035, now);
-      noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + (isAdd ? 0.045 : 0.028));
+      noiseGain.gain.setValueAtTime(0.0001, now);
+      noiseGain.gain.exponentialRampToValueAtTime(noiseLevel, now + 0.004);
+      noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + noiseDuration);
       noise.connect(noiseFilter).connect(noiseGain).connect(ctx.destination);
       noise.start(now);
-      noise.stop(now + (isAdd ? 0.05 : 0.033));
+      noise.stop(now + noiseDuration + 0.005);
 
-      const starts = { tap: 620, add: 720, open: 560, close: 440 };
-      const ends = { tap: 460, add: 1080, open: 860, close: 260 };
+      const starts = { tap: 520, add: 660, open: 480, close: 380, tick: 1180 };
+      const ends = { tap: 420, add: 920, open: 720, close: 280, tick: 880 };
+      const duration = isTick ? 0.055 : isAdd ? 0.13 : 0.1;
+      const level = isTick ? 0.018 : isAdd ? 0.045 : 0.028;
       const tone = ctx.createOscillator();
       const toneGain = ctx.createGain();
       tone.type = "sine";
       tone.frequency.setValueAtTime(starts[kind] || starts.tap, now);
-      tone.frequency.exponentialRampToValueAtTime(ends[kind] || ends.tap, now + 0.09);
+      tone.frequency.exponentialRampToValueAtTime(ends[kind] || ends.tap, now + duration * 0.8);
       toneGain.gain.setValueAtTime(0.0001, now);
-      toneGain.gain.exponentialRampToValueAtTime(isAdd ? 0.055 : 0.035, now + 0.01);
-      toneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+      toneGain.gain.exponentialRampToValueAtTime(level, now + (isTick ? 0.004 : 0.008));
+      toneGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       tone.connect(toneGain).connect(ctx.destination);
       tone.start(now);
-      tone.stop(now + 0.14);
+      tone.stop(now + duration + 0.01);
 
       if (isAdd) {
         const chime = ctx.createOscillator();
@@ -167,7 +172,61 @@ import { PRODUCTS } from "./products.js";
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function initFaceCursor() {
+      if (!window.matchMedia("(pointer: fine)").matches) return;
+      const cursor = document.getElementById("face-cursor");
+      if (!cursor) return;
+
+      document.body.classList.add("has-face-cursor");
+      const ease = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0.35;
+      let x = -100;
+      let y = -100;
+      let targetX = -100;
+      let targetY = -100;
+
+      document.addEventListener("pointermove", event => {
+        targetX = event.clientX;
+        targetY = event.clientY;
+      }, { passive: true });
+
+      function render() {
+        x += (targetX - x) * ease;
+        y += (targetY - y) * ease;
+        cursor.style.transform = `translate3d(${x - 11}px, ${y - 11}px, 0)`;
+        requestAnimationFrame(render);
+      }
+      render();
+
+      document.addEventListener("pointerover", event => {
+        const target = event.target.closest("button, a[href], select, [role='button']");
+        cursor.classList.toggle("is-active", Boolean(target));
+      });
+      document.addEventListener("mouseleave", () => { cursor.style.opacity = "0"; });
+      document.addEventListener("mouseenter", () => { cursor.style.opacity = "1"; });
+    }
+
     function initInteractions() {
+      let lastTickAt = 0;
+      let lastTickTarget = null;
+
+      document.addEventListener("pointerover", event => {
+        if (!soundEnabled || event.pointerType !== "mouse") return;
+        const target = event.target.closest("button, a[href], select, [role='button']");
+        if (!target || target === lastTickTarget) return;
+        const now = performance.now();
+        if (now - lastTickAt < 140) return;
+        lastTickAt = now;
+        lastTickTarget = target;
+        playClick("tick");
+      });
+
+      document.addEventListener("pointerout", event => {
+        const target = event.target.closest("button, a[href], select, [role='button']");
+        if (target === lastTickTarget && !target.contains(event.relatedTarget)) {
+          lastTickTarget = null;
+        }
+      });
+
       document.addEventListener("click", event => {
         const target = event.target.closest("button, a[href], select, [role='button']");
         if (!target) return;
@@ -253,6 +312,7 @@ import { PRODUCTS } from "./products.js";
             <button
               type="button"
               onclick="selectSize('${product.id}', '${sz}')"
+              data-sound="tick"
               class="w-8 h-8 rounded-lg text-xs font-bold transition border ${
                 isSelected
                   ? "bg-brand-ink text-white border-brand-ink shadow-xs"
@@ -271,7 +331,7 @@ import { PRODUCTS } from "./products.js";
           <article class="reveal bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group" style="transition-delay: ${stagger}ms">
             <div>
               <!-- Product Image -->
-              <div class="product-media relative aspect-[4/5] bg-stone-100 overflow-hidden ${backViewIds.has(product.id) ? "show-back" : ""}" data-product-id="${product.id}">
+              <div class="product-media relative aspect-[4/5] bg-stone-100 overflow-hidden ${backViewIds.has(product.id) ? "show-back view-locked" : ""}" data-product-id="${product.id}">
                 <img
                   src="${product.image}"
                   onerror="this.src='https://placehold.co/600x750/F2ECE4/9F3A55?text=${encodeURIComponent(product.name)}'"
@@ -289,6 +349,7 @@ import { PRODUCTS } from "./products.js";
                 <button
                   type="button"
                   onclick="toggleCardView('${product.id}')"
+                  data-sound="tick"
                   aria-label="Toggle front and back view"
                   class="absolute bottom-3 left-3 z-10 bg-white/95 text-brand-ink text-[10px] font-bold px-2.5 py-1.5 rounded-full shadow-sm hover:text-brand-rose transition"
                 >
@@ -314,6 +375,7 @@ import { PRODUCTS } from "./products.js";
                 <button
                   type="button"
                   onclick="toggleWishlist('${product.id}')"
+                  data-sound="tick"
                   data-wish-id="${product.id}"
                   aria-pressed="${isWished}"
                   aria-label="${isWished ? 'Remove from' : 'Save to'} wishlist"
@@ -402,6 +464,7 @@ import { PRODUCTS } from "./products.js";
       const media = document.querySelector(`.product-media[data-product-id="${productId}"]`);
       if (!media) return;
       const showBack = backViewIds.has(productId);
+      media.classList.add("view-locked");
       media.classList.toggle("show-back", showBack);
       const button = media.querySelector("button[aria-label='Toggle front and back view']");
       if (button) button.textContent = showBack ? "Front View" : "Back View";
@@ -443,6 +506,7 @@ import { PRODUCTS } from "./products.js";
           <button
             type="button"
             onclick="setQuickViewSize('${product.id}', '${sz}')"
+            data-sound="tick"
             class="w-9 h-9 rounded-lg text-xs font-bold transition border ${
               active
                 ? "bg-brand-ink text-white border-brand-ink shadow-xs"
@@ -708,6 +772,7 @@ import { PRODUCTS } from "./products.js";
       updateSoundToggleUI();
       initInteractions();
       initScrollEffects();
+      initFaceCursor();
     });
   
 

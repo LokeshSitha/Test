@@ -72,14 +72,19 @@
   object-fit: cover;
   transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.product-media .back-photo {
+.product-media .back-photo,
+.qv-media .back-photo {
   opacity: 0;
 }
-.product-media:hover .front-photo,
+.product-media:hover:not(.view-locked) .front-photo {
+  opacity: 0;
+}
+.product-media:hover:not(.view-locked) .back-photo {
+  opacity: 1;
+}
 .product-media.show-back .front-photo {
   opacity: 0;
 }
-.product-media:hover .back-photo,
 .product-media.show-back .back-photo {
   opacity: 1;
 }
@@ -144,6 +149,33 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
+#face-cursor {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  font-size: 22px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(31, 27, 29, 0.28));
+  transform: translate3d(-100px, -100px, 0);
+}
+#face-cursor span {
+  display: block;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#face-cursor.is-active span {
+  transform: scale(1.3) rotate(-10deg);
+}
+.has-face-cursor,
+.has-face-cursor * {
+  cursor: none !important;
+}
+.has-face-cursor #face-cursor {
+  display: block;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -159,5 +191,8 @@ a {
   .animate-modal,
   .animate-card {
     animation: none;
+  }
+  #face-cursor span {
+    transition: none;
   }
 }
