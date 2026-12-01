@@ -24,6 +24,8 @@ import { PRODUCTS } from "./products.js";
     let quickViewProductId = null;
     let revealObserver = null;
     const backViewIds = new Set();
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const finePointer = window.matchMedia("(pointer: fine)");
 
     function getAudioContext() {
       if (!audioCtx) {
@@ -112,97 +114,495 @@ import { PRODUCTS } from "./products.js";
       if (soundEnabled) playClick("open");
     }
 
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    function splitTextReveals(root = document) {
+      if (prefersReducedMotion.matches) return;
+      const targets = root.matches?.("[data-text-reveal]")
+        ? [root]
+        : Array.from(root.querySelectorAll?.("[data-text-reveal]") || []);
+
+      targets.forEach(el => {
+        if (el.dataset.trSplit === "true") return;
+        const text = (el.dataset.trOriginal || el.textContent || "").trim().replace(/\s+/g, " ");
+        if (!text) return;
+        el.dataset.trOriginal = text;
+        el.innerHTML = text.split(" ").map(word => `<span class="tr-word">${escapeHtml(word)}</span>`).join(" ");
+
+        const words = Array.from(el.querySelectorAll(".tr-word"));
+        const lines = [];
+        let lastTop = null;
+        words.forEach(word => {
+          const top = word.offsetTop;
+          if (lastTop === null || Math.abs(top - lastTop) > 2) {
+            lines.push([]);
+            lastTop = top;
+          }
+          lines[lines.length - 1].push(word.textContent);
+        });
+
+        el.innerHTML = lines.map((line, index) =>
+          `<span class="tr-line"><span class="tr-line-inner" style="--line-index:${index}">${escapeHtml(line.join(" "))}</span></span>`
+        ).join("");
+        el.dataset.trSplit = "true";
+      });
+    }
+
     function observeReveals(root = document) {
-      const targets = root.querySelectorAll(".reveal:not(.is-visible)");
+      const targets = root.querySelectorAll(".reveal:not(.is-visible), [data-text-reveal]:not(.is-visible)");
+      if (prefersReducedMotion.matches || !("IntersectionObserver" in window)) {
+        targets.forEach(el => el.classList.add("is-visible"));
+        return;
+      }
       if (!revealObserver) {
-        if (!("IntersectionObserver" in window)) {
-          targets.forEach(el => el.classList.add("is-visible"));
-          return;
-        }
         revealObserver = new IntersectionObserver((entries, observer) => {
           entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              const el = entry.target;
-              el.classList.add("is-visible");
-              setTimeout(() => { el.style.transitionDelay = "0ms"; }, 900);
-              observer.unobserve(el);
-            }
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
           });
         }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
       }
       targets.forEach(el => revealObserver.observe(el));
     }
 
+    const motionTasks = new Set();
+    let motionRaf = 0;
+    const pointer = { x: -200, y: -200 };
+
+    function motionLoop() {
+      motionRaf = 0;
+      if (document.hidden) return;
+      motionTasks.forEach(task => task());
+      motionRaf = requestAnimationFrame(motionLoop);
+    }
+
+    function startMotionLoop() {
+      if (!motionRaf && !document.hidden) motionRaf = requestAnimationFrame(motionLoop);
+    }
+
+    document.addEventListener("pointermove", event => {
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+    }, { passive: true });
+    document.addEventListener("visibilitychange", startMotionLoop);
+
+    let cursorReady = false;
+    function initCustomCursor() {
+      if (cursorReady || !finePointer.matches || prefersReducedMotion.matches) return;
+      const dot = document.getElementById("cursor-dot");
+      const ring = document.getElementById("cursor-ring");
+      if (!dot || !ring) return;
+      cursorReady = true;
+      document.body.classList.add("has-custom-cursor");
+      let ringX = -200;
+      let ringY = -200;
+
+      motionTasks.add(() => {
+        dot.style.transform = `translate3d(${pointer.x - 3}px, ${pointer.y - 3}px, 0)`;
+        ringX += (pointer.x - ringX) * 0.18;
+        ringY += (pointer.y - ringY) * 0.18;
+        ring.style.transform = `translate3d(${ringX - 17}px, ${ringY - 17}px, 0)`;
+      });
+      startMotionLoop();
+
+      document.addEventListener("pointerover", event => {
+        const target = event.target;
+        const overImage = Boolean(target.closest("img, .product-media, .qv-media"));
+        const overControl = Boolean(target.closest("a[href], button, select, [role='button']"));
+        document.body.classList.toggle("cursor-image", overImage);
+        document.body.classList.toggle("cursor-link", overControl && !overImage);
+      }, { passive: true });
+      document.documentElement.addEventListener("mouseenter", () => document.body.classList.add("cursor-visible"));
+      document.documentElement.addEventListener("mouseleave", () => document.body.classList.remove("cursor-visible"));
+    }
+
+    let meshReady = false;
+    function initMesh() {
+      const hero = document.querySelector("[data-mesh-scene]");
+      if (meshReady || !hero || prefersReducedMotion.matches) return;
+      meshReady = true;
+      const blobs = Array.from(hero.querySelectorAll("[data-mesh]")).map(el => ({
+        el,
+        depth: parseFloat(el.dataset.mesh) || 0.03,
+        x: 0,
+        y: 0
+      }));
+      let targetX = 0;
+      let targetY = 0;
+
+      hero.addEventListener("pointermove", event => {
+        const rect = hero.getBoundingClientRect();
+        targetX = event.clientX - rect.left - rect.width / 2;
+        targetY = event.clientY - rect.top - rect.height / 2;
+      }, { passive: true });
+      hero.addEventListener("pointerleave", () => { targetX = 0; targetY = 0; });
+
+      motionTasks.add(() => {
+        blobs.forEach(blob => {
+          const nextX = blob.x + (targetX * blob.depth - blob.x) * 0.06;
+          const nextY = blob.y + (targetY * blob.depth - blob.y) * 0.06;
+          if (Math.abs(nextX - blob.x) < 0.1 && Math.abs(nextY - blob.y) < 0.1) return;
+          blob.x = nextX;
+          blob.y = nextY;
+          blob.el.style.setProperty("--mesh-x", `${blob.x.toFixed(1)}px`);
+          blob.el.style.setProperty("--mesh-y", `${blob.y.toFixed(1)}px`);
+        });
+      });
+      startMotionLoop();
+    }
+
+    let magneticReady = false;
+    function initMagnetic() {
+      if (magneticReady || !finePointer.matches || prefersReducedMotion.matches) return;
+      magneticReady = true;
+      let active = null;
+      let origin = null;
+      let strength = 0.25;
+      let currentX = 0;
+      let currentY = 0;
+      let targetX = 0;
+      let targetY = 0;
+      const clamp = (value, max) => Math.max(-max, Math.min(max, value));
+
+      function release(button) {
+        if (!button) return;
+        button.classList.remove("is-magnetized");
+        button.style.setProperty("--mx", "0px");
+        button.style.setProperty("--my", "0px");
+      }
+
+      document.addEventListener("pointermove", event => {
+        if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+        const button = event.target.closest("[data-magnetic]");
+        if (button !== active) {
+          release(active);
+          active = button;
+          currentX = 0;
+          currentY = 0;
+          if (button) {
+            origin = button.getBoundingClientRect();
+            strength = parseFloat(button.dataset.magnetic) || 0.25;
+            button.classList.add("is-magnetized");
+          } else {
+            origin = null;
+          }
+        }
+        if (!button || !origin) return;
+        targetX = clamp((event.clientX - origin.left - origin.width / 2) * strength, 16);
+        targetY = clamp((event.clientY - origin.top - origin.height / 2) * strength, 16);
+      }, { passive: true });
+
+      document.addEventListener("pointerout", event => {
+        if (!active) return;
+        if ((event.target === active || active.contains(event.target)) && !active.contains(event.relatedTarget)) {
+          release(active);
+          active = null;
+          origin = null;
+          targetX = 0;
+          targetY = 0;
+        }
+      });
+
+      motionTasks.add(() => {
+        if (!active) return;
+        currentX += (targetX - currentX) * 0.22;
+        currentY += (targetY - currentY) * 0.22;
+        active.style.setProperty("--mx", `${currentX.toFixed(2)}px`);
+        active.style.setProperty("--my", `${currentY.toFixed(2)}px`);
+      });
+      startMotionLoop();
+    }
+
+    let tiltReady = false;
+    function initTilt() {
+      if (tiltReady || !finePointer.matches || prefersReducedMotion.matches) return;
+      tiltReady = true;
+      let active = null;
+      let origin = null;
+      const current = { rx: 0, ry: 0, sx: -600, sy: -600 };
+      const target = { rx: 0, ry: 0, sx: -600, sy: -600 };
+
+      function release(card) {
+        if (!card) return;
+        card.classList.remove("is-tilting");
+        card.style.setProperty("--rx", "0deg");
+        card.style.setProperty("--ry", "0deg");
+        card.style.setProperty("--sx", "-600px");
+        card.style.setProperty("--sy", "-600px");
+      }
+
+      document.addEventListener("pointermove", event => {
+        const card = event.target.closest("[data-tilt]");
+        if (card !== active) {
+          release(active);
+          active = card;
+          if (card) {
+            origin = card.getBoundingClientRect();
+            card.classList.add("is-tilting");
+          } else {
+            origin = null;
+          }
+        }
+        if (!card || !origin) return;
+        const px = (event.clientX - origin.left) / origin.width;
+        const py = (event.clientY - origin.top) / origin.height;
+        target.rx = (0.5 - py) * 7;
+        target.ry = (px - 0.5) * 9;
+        target.sx = event.clientX - origin.left;
+        target.sy = event.clientY - origin.top;
+      }, { passive: true });
+
+      document.addEventListener("pointerout", event => {
+        if (!active) return;
+        if ((event.target === active || active.contains(event.target)) && !active.contains(event.relatedTarget)) {
+          release(active);
+          active = null;
+          origin = null;
+        }
+      });
+
+      motionTasks.add(() => {
+        if (!active) return;
+        current.rx += (target.rx - current.rx) * 0.15;
+        current.ry += (target.ry - current.ry) * 0.15;
+        current.sx += (target.sx - current.sx) * 0.2;
+        current.sy += (target.sy - current.sy) * 0.2;
+        active.style.setProperty("--rx", `${current.rx.toFixed(2)}deg`);
+        active.style.setProperty("--ry", `${current.ry.toFixed(2)}deg`);
+        active.style.setProperty("--sx", `${current.sx.toFixed(1)}px`);
+        active.style.setProperty("--sy", `${current.sy.toFixed(1)}px`);
+      });
+      startMotionLoop();
+    }
+
+    let smoothScrollReady = false;
+    function initSmoothScroll() {
+      if (smoothScrollReady || prefersReducedMotion.matches || !finePointer.matches) return;
+      smoothScrollReady = true;
+      let target = window.scrollY;
+      let current = window.scrollY;
+      let active = false;
+
+      window.addEventListener("wheel", event => {
+        if (event.ctrlKey || event.metaKey) return;
+        if (document.body.classList.contains("overflow-hidden")) return;
+        if (event.target.closest("select, input, textarea, [data-native-scroll]")) return;
+        event.preventDefault();
+        const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+        const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        target = Math.max(0, Math.min(target + event.deltaY * multiplier, max));
+        if (!active) {
+          current = window.scrollY;
+          active = true;
+        }
+      }, { passive: false });
+
+      window.addEventListener("scroll", () => {
+        if (!active) target = window.scrollY;
+      }, { passive: true });
+
+      motionTasks.add(() => {
+        if (!active) return;
+        current += (target - current) * 0.14;
+        if (Math.abs(target - current) < 0.4) {
+          current = target;
+          active = false;
+        }
+        window.scrollTo({ top: Math.round(current), behavior: "instant" });
+      });
+      startMotionLoop();
+    }
+
+    const springStates = new WeakMap();
+    function spring(el, key, target, apply, config = {}) {
+      if (!el) return;
+      const stiffness = config.stiffness ?? 0.16;
+      const damping = config.damping ?? 0.74;
+      let store = springStates.get(el);
+      if (!store) {
+        store = {};
+        springStates.set(el, store);
+      }
+      let state = store[key];
+      if (!state) {
+        state = { value: config.initial ?? target, velocity: 0, raf: 0 };
+        store[key] = state;
+      }
+      state.target = target;
+      if (prefersReducedMotion.matches) {
+        state.value = target;
+        state.velocity = 0;
+        apply(state.value, el);
+        return;
+      }
+      apply(state.value, el);
+      if (state.raf) return;
+
+      function frame() {
+        const force = (state.target - state.value) * stiffness;
+        state.velocity = (state.velocity + force) * damping;
+        state.value += state.velocity;
+        apply(state.value, el);
+        if (Math.abs(state.target - state.value) < 0.002 && Math.abs(state.velocity) < 0.002) {
+          state.value = state.target;
+          state.velocity = 0;
+          state.raf = 0;
+          apply(state.value, el);
+          return;
+        }
+        state.raf = requestAnimationFrame(frame);
+      }
+      state.raf = requestAnimationFrame(frame);
+    }
+
+    function springPanel(panel, open) {
+      if (!panel) return;
+      const apply = (value, el) => {
+        const progress = Math.min(1, Math.max(0, value));
+        el.style.setProperty("--spring-scale", (0.94 + progress * 0.06).toFixed(4));
+        el.style.setProperty("--spring-y", `${((1 - progress) * 18).toFixed(1)}px`);
+        el.style.setProperty("--spring-opacity", progress.toFixed(3));
+      };
+      spring(panel, "panel", open ? 1 : 0, apply, { stiffness: 0.2, damping: 0.72, initial: 0 });
+    }
+
     function initScrollEffects() {
       const progress = document.getElementById("scroll-progress");
       const header = document.getElementById("site-header");
       const backToTop = document.getElementById("back-to-top");
-      const parallax = document.querySelector(".parallax-media");
+      const parallaxItems = Array.from(document.querySelectorAll("[data-parallax]")).map(el => ({
+        el,
+        speed: parseFloat(el.dataset.parallax) || 0,
+        scale: parseFloat(el.dataset.parallaxScale) || 1
+      }));
       let ticking = false;
 
       function update() {
         const y = window.scrollY || window.pageYOffset || 0;
         const max = document.documentElement.scrollHeight - window.innerHeight;
-        progress.style.width = `${max > 0 ? Math.min(100, (y / max) * 100) : 0}%`;
-        header.classList.toggle("is-scrolled", y > 12);
-        backToTop.classList.toggle("is-visible", y > 600);
+        const progressValue = max > 0 ? Math.min(1, y / max) : 0;
+        if (progress) progress.style.transform = `scaleX(${progressValue.toFixed(4)})`;
+        if (header) header.classList.toggle("is-scrolled", y > 12);
+        if (backToTop) backToTop.classList.toggle("is-visible", y > 600);
 
-        if (parallax) {
-          const rect = parallax.parentElement.getBoundingClientRect();
-          if (rect.bottom > 0 && rect.top < window.innerHeight) {
-            const offset = (rect.top + rect.height / 2 - window.innerHeight / 2) * -0.08;
-            parallax.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0) scale(1.08)`;
-          }
+        if (!prefersReducedMotion.matches) {
+          const viewportHeight = window.innerHeight;
+          parallaxItems.forEach(item => {
+            const rect = item.el.getBoundingClientRect();
+            if (rect.bottom < -120 || rect.top > viewportHeight + 120) return;
+            const delta = rect.top + rect.height / 2 - viewportHeight / 2;
+            const offset = -delta * item.speed;
+            item.el.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0) scale(${item.scale})`;
+          });
         }
         ticking = false;
       }
 
+      let scrollIdleTimer = null;
       window.addEventListener("scroll", () => {
+        document.body.classList.add("is-scrolling");
+        clearTimeout(scrollIdleTimer);
+        scrollIdleTimer = setTimeout(() => document.body.classList.remove("is-scrolling"), 160);
         if (!ticking) {
           requestAnimationFrame(update);
           ticking = true;
         }
       }, { passive: true });
-      window.addEventListener("resize", update);
+
+      let splitWidth = window.innerWidth;
+      window.addEventListener("resize", () => {
+        update();
+        if (Math.abs(window.innerWidth - splitWidth) < 40) return;
+        splitWidth = window.innerWidth;
+        document.querySelectorAll("[data-text-reveal]").forEach(el => {
+          const wasVisible = el.classList.contains("is-visible");
+          delete el.dataset.trSplit;
+          splitTextReveals(el);
+          if (wasVisible) requestAnimationFrame(() => el.classList.add("is-visible"));
+        });
+      });
+
+      if (prefersReducedMotion.addEventListener) {
+        prefersReducedMotion.addEventListener("change", () => {
+          if (prefersReducedMotion.matches) {
+            parallaxItems.forEach(item => { item.el.style.transform = ""; });
+            document.querySelectorAll("[data-magnetic], .tilt-card").forEach(el => {
+              ["--mx", "--my", "--rx", "--ry", "--sx", "--sy"].forEach(name => el.style.removeProperty(name));
+            });
+            document.body.classList.remove("has-custom-cursor", "cursor-link", "cursor-image", "cursor-visible");
+          } else {
+            splitTextReveals();
+            initCustomCursor();
+            initMesh();
+            initMagnetic();
+            initTilt();
+            update();
+          }
+        });
+      }
+
       update();
+      splitTextReveals();
       observeReveals();
+      initCustomCursor();
+      initMesh();
+      initMagnetic();
+      initTilt();
+      initSmoothScroll();
     }
 
     function scrollToTop() {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function initFaceCursor() {
-      if (!window.matchMedia("(pointer: fine)").matches) return;
-      const cursor = document.getElementById("face-cursor");
-      if (!cursor) return;
+    let installPrompt = null;
 
-      document.body.classList.add("has-face-cursor");
-      const ease = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0.35;
-      let x = -100;
-      let y = -100;
-      let targetX = -100;
-      let targetY = -100;
-
-      document.addEventListener("pointermove", event => {
-        targetX = event.clientX;
-        targetY = event.clientY;
-      }, { passive: true });
-
-      function render() {
-        x += (targetX - x) * ease;
-        y += (targetY - y) * ease;
-        cursor.style.transform = `translate3d(${x - 11}px, ${y - 11}px, 0)`;
-        requestAnimationFrame(render);
+    function initPWA() {
+      if (import.meta.env.PROD && "serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").catch(() => {});
+        });
       }
-      render();
 
-      document.addEventListener("pointerover", event => {
-        const target = event.target.closest("button, a[href], select, [role='button']");
-        cursor.classList.toggle("is-active", Boolean(target));
+      const button = document.getElementById("install-app");
+      if (!button) return;
+
+      window.addEventListener("beforeinstallprompt", event => {
+        event.preventDefault();
+        installPrompt = event;
+        button.classList.remove("hidden");
       });
-      document.addEventListener("mouseleave", () => { cursor.style.opacity = "0"; });
-      document.addEventListener("mouseenter", () => { cursor.style.opacity = "1"; });
+
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (isIOS) button.classList.remove("hidden");
+
+      button.addEventListener("appinstalled", () => {
+        button.classList.add("hidden");
+        installPrompt = null;
+        showToast("L2M Boutique installed on your device");
+      });
+    }
+
+    async function installApp() {
+      const button = document.getElementById("install-app");
+      if (installPrompt) {
+        installPrompt.prompt();
+        const choice = await installPrompt.userChoice;
+        installPrompt = null;
+        button.classList.add("hidden");
+        if (choice.outcome === "accepted") showToast("Installing L2M Boutique…");
+        return;
+      }
+      showToast("On iPhone: tap Share, then 'Add to Home Screen'");
     }
 
     function initInteractions() {
@@ -325,11 +725,12 @@ import { PRODUCTS } from "./products.js";
         }).join("");
 
         const isWished = wishlist.includes(product.id);
-        const stagger = (index % 8) * 55;
+        const stagger = (index % 8) * 35;
 
         return `
-          <article class="reveal bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between group" style="transition-delay: ${stagger}ms">
-            <div>
+          <article class="reveal group" style="--reveal-delay: ${stagger}ms">
+            <div class="tilt-card relative bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-xs flex flex-col justify-between" data-tilt>
+              <div>
               <!-- Product Image -->
               <div class="product-media relative aspect-[4/5] bg-stone-100 overflow-hidden ${backViewIds.has(product.id) ? "show-back view-locked" : ""}" data-product-id="${product.id}">
                 <img
@@ -337,6 +738,7 @@ import { PRODUCTS } from "./products.js";
                   onerror="this.src='https://placehold.co/600x750/F2ECE4/9F3A55?text=${encodeURIComponent(product.name)}'"
                   alt="${product.name}"
                   loading="lazy"
+                  decoding="async"
                   class="product-photo front-photo"
                 />
                 <img
@@ -344,6 +746,7 @@ import { PRODUCTS } from "./products.js";
                   onerror="this.src='https://placehold.co/600x750/F2ECE4/9F3A55?text=Back+View'"
                   alt="${product.name} back view"
                   loading="lazy"
+                  decoding="async"
                   class="product-photo back-photo"
                 />
                 <button
@@ -414,21 +817,165 @@ import { PRODUCTS } from "./products.js";
               </div>
             </div>
 
-            <!-- Add to Bag CTA -->
-            <div class="px-4 sm:px-5 pb-4 sm:pb-5 pt-1">
-              <button
-                type="button"
-                onclick="addToCart('${product.id}')"
-                data-sound="add"
-                class="w-full bg-brand-cream hover:bg-brand-rose text-brand-ink hover:text-white border border-stone-200 hover:border-brand-rose font-semibold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2"
-              >
-                <span>+ Add to Bag (${currentSize})</span>
-              </button>
+              <!-- Add to Bag CTA -->
+              <div class="px-4 sm:px-5 pb-4 sm:pb-5 pt-1">
+                <button
+                  type="button"
+                  onclick="addToCart('${product.id}', this)"
+                  data-sound="add"
+                  data-magnetic="0.12"
+                  data-add-id="${product.id}"
+                  class="add-btn w-full bg-brand-cream hover:bg-brand-rose text-brand-ink hover:text-white border border-stone-200 hover:border-brand-rose font-semibold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2"
+                >
+                  <span class="btn-label">+ Add to Bag (${currentSize})</span>
+                  <span class="btn-check"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg> Added to Bag</span>
+                </button>
+              </div>
+              <span class="card-spotlight" aria-hidden="true"></span>
             </div>
           </article>
         `;
       }).join("");
       observeReveals(grid);
+    }
+
+    function renderFeatured() {
+      const track = document.getElementById("featured-track");
+      if (!track) return;
+      track.innerHTML = PRODUCTS.slice(0, 6).map(product => `
+        <article class="featured-item">
+          <div class="bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-xs h-full">
+            <div class="relative aspect-[4/5] bg-stone-100 overflow-hidden">
+              <img
+                src="${product.image}"
+                onerror="this.src='https://placehold.co/600x750/F2ECE4/9F3A55?text=${encodeURIComponent(product.name)}'"
+                alt="${product.name}"
+                loading="lazy"
+                decoding="async"
+                class="w-full h-full object-cover"
+              />
+              <span class="absolute top-3 left-3 bg-brand-rose text-white text-[10px] font-bold px-2.5 py-1 rounded-full">${product.badge}</span>
+            </div>
+            <div class="p-4">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-brand-rose">${product.category}</p>
+              <h4 class="font-serif text-lg font-bold text-brand-ink leading-snug mt-0.5">${product.name}</h4>
+              <div class="flex items-baseline gap-2 mt-2">
+                <span class="font-bold text-brand-ink">₹${product.price.toLocaleString("en-IN")}</span>
+                <span class="text-xs text-brand-muted line-through">₹${product.mrp.toLocaleString("en-IN")}</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    const featured = { index: 0, offset: 0 };
+
+    function featuredStep() {
+      const track = document.getElementById("featured-track");
+      const item = track?.querySelector(".featured-item");
+      if (!item) return 300;
+      const gap = parseFloat(getComputedStyle(track).gap) || 16;
+      return item.getBoundingClientRect().width + gap;
+    }
+
+    function featuredMax() {
+      const track = document.getElementById("featured-track");
+      const viewport = document.getElementById("featured-viewport");
+      if (!track || !viewport) return 0;
+      return Math.max(0, track.scrollWidth - viewport.clientWidth);
+    }
+
+    function applyFeatured(offset, animate = true) {
+      const track = document.getElementById("featured-track");
+      if (!track) return;
+      featured.offset = Math.max(-featuredMax(), Math.min(0, offset));
+      track.style.transition = animate && !prefersReducedMotion.matches
+        ? "transform 0.55s var(--ease-out)"
+        : "none";
+      track.style.transform = `translate3d(${featured.offset.toFixed(1)}px, 0, 0)`;
+    }
+
+    function slideFeatured(direction) {
+      const step = featuredStep();
+      const maxIndex = Math.ceil(featuredMax() / step);
+      featured.index = Math.max(0, Math.min(maxIndex, featured.index + direction));
+      applyFeatured(-featured.index * step);
+    }
+
+    function initCarousel() {
+      const track = document.getElementById("featured-track");
+      const viewport = document.getElementById("featured-viewport");
+      if (!track || !viewport) return;
+      let startX = 0;
+      let startOffset = 0;
+      let dragging = false;
+
+      track.addEventListener("pointerdown", event => {
+        if (!finePointer.matches || prefersReducedMotion.matches) return;
+        dragging = true;
+        startX = event.clientX;
+        startOffset = featured.offset;
+        track.classList.add("is-dragging");
+        track.setPointerCapture(event.pointerId);
+      });
+      track.addEventListener("pointermove", event => {
+        if (!dragging) return;
+        applyFeatured(startOffset + event.clientX - startX, false);
+      });
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        track.classList.remove("is-dragging");
+        const step = featuredStep();
+        featured.index = Math.round(-featured.offset / step);
+        applyFeatured(-featured.index * step);
+      };
+      track.addEventListener("pointerup", endDrag);
+      track.addEventListener("pointercancel", endDrag);
+      window.addEventListener("resize", () => applyFeatured(-featured.index * featuredStep(), false));
+      applyFeatured(0, false);
+    }
+
+    function initAccordion() {
+      const items = Array.from(document.querySelectorAll("[data-accordion-item]"));
+      const applyHeight = (value, el) => { el.style.height = `${Math.max(0, value).toFixed(1)}px`; };
+      items.forEach(item => {
+        const trigger = item.querySelector("[data-accordion-trigger]");
+        const panel = item.querySelector("[data-accordion-panel]");
+        if (!trigger || !panel) return;
+        trigger.addEventListener("click", () => {
+          const isOpen = item.classList.contains("is-open");
+          items.forEach(other => {
+            if (other === item || !other.classList.contains("is-open")) return;
+            other.classList.remove("is-open");
+            other.querySelector("[data-accordion-trigger]")?.setAttribute("aria-expanded", "false");
+            spring(other.querySelector("[data-accordion-panel]"), "height", 0, applyHeight);
+          });
+          if (isOpen) {
+            item.classList.remove("is-open");
+            trigger.setAttribute("aria-expanded", "false");
+            spring(panel, "height", 0, applyHeight, { initial: panel.scrollHeight });
+          } else {
+            item.classList.add("is-open");
+            trigger.setAttribute("aria-expanded", "true");
+            spring(panel, "height", panel.scrollHeight, applyHeight, { initial: 0 });
+          }
+        });
+      });
+    }
+
+    function initDrawerSpring() {
+      const drawer = document.getElementById("cart-drawer");
+      if (!drawer) return;
+      const applyX = (value, el) => { el.style.transform = `translate3d(${value.toFixed(2)}px, 0, 0)`; };
+      applyX(drawer.offsetWidth || window.innerWidth, drawer);
+      window.addEventListener("resize", () => {
+        if (drawer.style.transform.includes("100%")) return;
+        const state = springStates.get(drawer)?.x;
+        if (!state || Math.abs(state.value - state.target) > 1) return;
+        applyX(state.value > 1 ? drawer.offsetWidth || window.innerWidth : 0, drawer);
+      });
     }
 
     // 5. Category & Size Interactions
@@ -546,18 +1093,25 @@ import { PRODUCTS } from "./products.js";
       renderQuickViewSizes(product);
 
       const modal = document.getElementById("quick-view-modal");
+      clearTimeout(quickViewCloseTimer);
       modal.classList.remove("hidden");
       modal.classList.add("flex");
+      springPanel(document.getElementById("quick-view-panel"), true);
       updateBodyLock();
     }
 
+    let quickViewCloseTimer = null;
     function closeQuickView() {
       const modal = document.getElementById("quick-view-modal");
       if (modal.classList.contains("hidden")) return;
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-      quickViewProductId = null;
-      updateBodyLock();
+      clearTimeout(quickViewCloseTimer);
+      springPanel(document.getElementById("quick-view-panel"), false);
+      quickViewCloseTimer = setTimeout(() => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        quickViewProductId = null;
+        updateBodyLock();
+      }, prefersReducedMotion.matches ? 0 : 220);
     }
 
     function toggleQuickViewImage() {
@@ -574,9 +1128,9 @@ import { PRODUCTS } from "./products.js";
       if (product) renderQuickViewSizes(product);
     }
 
-    function addToCartFromQuickView() {
+    function addToCartFromQuickView(button) {
       if (!quickViewProductId) return;
-      addToCart(quickViewProductId);
+      addToCart(quickViewProductId, button);
       closeQuickView();
       renderProducts();
     }
@@ -587,7 +1141,14 @@ import { PRODUCTS } from "./products.js";
       updateCartUI();
     }
 
-    function addToCart(productId) {
+    function morphAddButton(button) {
+      if (!button || prefersReducedMotion.matches || button.classList.contains("is-added")) return;
+      button.classList.add("is-added");
+      clearTimeout(button._morphTimer);
+      button._morphTimer = setTimeout(() => button.classList.remove("is-added"), 1500);
+    }
+
+    function addToCart(productId, button) {
       const product = PRODUCTS.find(p => p.id === productId);
       if (!product) return;
       const size = selectedSizes[productId] || product.sizes[0];
@@ -608,6 +1169,7 @@ import { PRODUCTS } from "./products.js";
       }
 
       saveCart();
+      morphAddButton(button || document.querySelector(`[data-add-id="${productId}"]`));
       showToast(`Added "${product.name}" (Size ${size}) to your bag`);
     }
 
@@ -659,6 +1221,7 @@ import { PRODUCTS } from "./products.js";
               src="${item.image}"
               onerror="this.src='https://placehold.co/150x180/F2ECE4/9F3A55?text=Item'"
               alt="${item.name}"
+              decoding="async"
               class="w-16 h-20 rounded-xl object-cover bg-stone-100 shrink-0"
             />
             <div class="flex-1 min-w-0">
@@ -685,12 +1248,20 @@ import { PRODUCTS } from "./products.js";
     function toggleCart(open) {
       const overlay = document.getElementById("cart-overlay");
       const drawer = document.getElementById("cart-drawer");
+      if (!drawer) return;
+      const closedX = drawer.offsetWidth || window.innerWidth;
+      const applyX = (value, el) => { el.style.transform = `translate3d(${value.toFixed(2)}px, 0, 0)`; };
+
       if (open) {
         overlay.classList.remove("hidden");
-        drawer.classList.remove("translate-x-full");
+        requestAnimationFrame(() => overlay.classList.add("opacity-100"));
+        spring(drawer, "x", 0, applyX, { initial: closedX });
       } else {
-        overlay.classList.add("hidden");
-        drawer.classList.add("translate-x-full");
+        overlay.classList.remove("opacity-100");
+        setTimeout(() => {
+          if (!overlay.classList.contains("opacity-100")) overlay.classList.add("hidden");
+        }, prefersReducedMotion.matches ? 0 : 300);
+        spring(drawer, "x", closedX, applyX);
       }
       updateBodyLock();
     }
@@ -729,13 +1300,21 @@ import { PRODUCTS } from "./products.js";
     }
 
     // 8. Store Owner Settings Modal
+    let settingsCloseTimer = null;
     function toggleSettingsModal(show) {
       const modal = document.getElementById("settings-modal");
+      const panel = modal.querySelector(".spring-panel");
+      clearTimeout(settingsCloseTimer);
       if (show) {
         document.getElementById("store-whatsapp-input").value = STORE_CONFIG.whatsappNumber;
         modal.classList.remove("hidden");
+        springPanel(panel, true);
       } else {
-        modal.classList.add("hidden");
+        springPanel(panel, false);
+        settingsCloseTimer = setTimeout(() => {
+          modal.classList.add("hidden");
+          updateBodyLock();
+        }, prefersReducedMotion.matches ? 0 : 220);
       }
       updateBodyLock();
     }
@@ -767,12 +1346,17 @@ import { PRODUCTS } from "./products.js";
     // Initialize Storefront on Load
     window.addEventListener("DOMContentLoaded", () => {
       renderProducts();
+      renderFeatured();
       updateCartUI();
       saveWishlist();
       updateSoundToggleUI();
       initInteractions();
       initScrollEffects();
-      initFaceCursor();
+      initAccordion();
+      initCarousel();
+      initDrawerSpring();
+      initPWA();
+      observeReveals();
     });
   
 
@@ -800,5 +1384,7 @@ Object.assign(window, {
   closeQuickView,
   setQuickViewSize,
   addToCartFromQuickView,
-  scrollToTop
+  scrollToTop,
+  installApp,
+  slideFeatured
 });

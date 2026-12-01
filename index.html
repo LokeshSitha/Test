@@ -4,14 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>L2M Womens shoppy | Exclusive Women's Boutique — Anantapur</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#9f3a55" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="L2M Boutique" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script type="module" src="/src/main.js"></script>
 </head>
 <body class="bg-brand-cream text-brand-ink font-sans antialiased selection:bg-brand-rose selection:text-white">
-  <div id="scroll-progress" class="fixed top-0 left-0 h-0.5 w-0 bg-brand-rose z-[70]"></div>
-  <div id="face-cursor" aria-hidden="true"><span>👩</span></div>
+  <div id="scroll-progress" class="fixed top-0 left-0 h-0.5 w-full origin-left bg-gradient-to-r from-brand-gold via-brand-rose to-brand-rose-dark z-[70]"></div>
+  <div id="cursor-dot" aria-hidden="true"></div>
+  <div id="cursor-ring" aria-hidden="true"><span></span></div>
 
   <!-- Top Announcement Bar -->
   <div class="bg-brand-ink text-brand-cream text-xs sm:text-sm py-2 px-4 text-center tracking-wide">
@@ -102,23 +109,26 @@
   </header>
 
   <!-- Hero Section -->
-  <section class="relative overflow-hidden bg-brand-sand border-b border-stone-200/70">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+  <section class="relative overflow-hidden bg-brand-sand border-b border-stone-200/70" data-mesh-scene>
+    <div class="mesh-blob w-72 h-72 sm:w-96 sm:h-96 -top-24 -right-16" data-mesh="0.05" aria-hidden="true"><span class="mesh-shape mesh-blob-a bg-brand-rose/20"></span></div>
+    <div class="mesh-blob w-64 h-64 sm:w-80 sm:h-80 bottom-0 left-1/4" data-mesh="0.035" aria-hidden="true"><span class="mesh-shape mesh-blob-b bg-brand-gold/20"></span></div>
+    <div class="mesh-blob w-56 h-56 top-1/3 left-0" data-mesh="0.025" aria-hidden="true"><span class="mesh-shape mesh-blob-a bg-brand-rose-dark/10"></span></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 relative">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         <!-- Hero Text -->
-        <div class="lg:col-span-7 space-y-6">
+        <div class="lg:col-span-7 space-y-6" data-parallax="0.03">
           <div class="reveal inline-flex items-center gap-2 bg-white/90 border border-stone-200 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide text-brand-rose shadow-sm">
             <span class="w-2 h-2 rounded-full bg-brand-rose animate-pulse"></span>
             CURATED EXCLUSIVELY FOR ANANTAPUR
           </div>
-          <h1 class="reveal font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-brand-ink leading-[1.1]">
+          <h1 data-text-reveal class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-brand-ink leading-[1.1]">
             Boutique Styles That Turn Every Street Into a Runway.
           </h1>
           <p class="reveal text-brand-muted text-base sm:text-lg max-w-2xl leading-relaxed">
             Discover handpicked Korean-fit western wear, breathable festive kurtis, and statement occasion gowns. Limited single-set pieces per design—so your outfit stays uniquely yours.
           </p>
           <div class="reveal flex flex-wrap items-center gap-3 pt-1">
-            <a href="#collection" class="bg-brand-rose hover:bg-brand-rose-dark text-white px-6 py-3.5 rounded-xl font-semibold text-sm sm:text-base shadow-md shadow-brand-rose/20 transition">
+            <a href="#collection" data-magnetic="0.3" class="bg-brand-rose hover:bg-brand-rose-dark text-white px-6 py-3.5 rounded-xl font-semibold text-sm sm:text-base shadow-md shadow-brand-rose/20 transition">
               Explore New Arrivals
             </a>
             <a href="#visit-store" class="bg-white hover:bg-stone-50 text-brand-ink border border-stone-300 px-6 py-3.5 rounded-xl font-semibold text-sm sm:text-base transition">
@@ -144,13 +154,16 @@
 
         <!-- Hero Visual Collage Card -->
         <div class="reveal reveal-right lg:col-span-5">
-          <div class="relative rounded-3xl overflow-hidden bg-white p-3 shadow-xl border border-stone-200/80">
+          <div class="relative rounded-3xl overflow-hidden bg-white p-3 shadow-xl border border-stone-200/80" data-parallax="0.06">
             <div class="aspect-[4/4] sm:aspect-[4/3] lg:aspect-[4/4] rounded-2xl overflow-hidden relative bg-stone-200">
               <img
                 src="https://images.unsplash.com/photo-1787831536851-7b8e9ef4a18c?auto=format&fit=crop&w=900&q=80"
                 onerror="this.src='https://placehold.co/800x800/F2ECE4/9F3A55?text=L2M+Womens+shoppy+Collection'"
                 alt="Curated Ethnic and Western Women's Fashion"
+                decoding="async"
                 class="parallax-media w-full h-full object-cover"
+                data-parallax="0.08"
+                data-parallax-scale="1.08"
               />
               <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-transparent"></div>
               <div class="absolute bottom-4 left-4 right-4 text-white flex items-end justify-between gap-3">
@@ -159,7 +172,7 @@
                   <p class="font-serif text-2xl font-bold mt-1">Anarkali & Co-ord Sets</p>
                   <p class="text-xs text-stone-200">Starting at ₹1,249 • Kovur Nagar, Anantapur</p>
                 </div>
-                <button data-sound="open" onclick="filterCategory('Ethnic & Festive'); document.getElementById('collection').scrollIntoView();" class="bg-white text-brand-ink hover:bg-brand-cream px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 shadow">
+                <button data-sound="open" data-magnetic="0.2" onclick="filterCategory('Ethnic & Festive'); document.getElementById('collection').scrollIntoView();" class="bg-white text-brand-ink hover:bg-brand-cream px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 shadow">
                   Shop Edit →
                 </button>
               </div>
@@ -174,9 +187,9 @@
   <main id="collection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
     <!-- Section Header + Search -->
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-      <div class="reveal">
+      <div>
         <span class="text-xs font-bold uppercase tracking-[0.18em] text-brand-rose">Curated Lookbook</span>
-        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-brand-ink mt-1">Shop Exclusive Designs</h2>
+        <h2 data-text-reveal class="font-serif text-3xl sm:text-4xl font-bold text-brand-ink mt-1">Shop Exclusive Designs</h2>
       </div>
 
       <!-- Search & Sort Controls -->
@@ -240,22 +253,41 @@
     </div>
   </main>
 
+  <!-- Featured Looks — draggable carousel -->
+  <section class="bg-brand-cream border-t border-stone-200/70 py-12 sm:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-end justify-between gap-4 mb-7">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-[0.18em] text-brand-rose">Drag to explore</span>
+          <h3 data-text-reveal class="font-serif text-3xl sm:text-4xl font-bold text-brand-ink mt-1">Featured Boutique Looks</h3>
+        </div>
+        <div class="flex gap-2 shrink-0">
+          <button type="button" onclick="slideFeatured(-1)" aria-label="Previous looks" class="w-10 h-10 rounded-xl border border-stone-200 bg-white text-brand-ink hover:border-brand-rose hover:text-brand-rose transition flex items-center justify-center">←</button>
+          <button type="button" onclick="slideFeatured(1)" aria-label="Next looks" class="w-10 h-10 rounded-xl border border-stone-200 bg-white text-brand-ink hover:border-brand-rose hover:text-brand-rose transition flex items-center justify-center">→</button>
+        </div>
+      </div>
+      <div id="featured-viewport" class="featured-viewport no-scrollbar">
+        <div id="featured-track" class="featured-track"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- Boutique Experience & Store Location Banner -->
   <section id="visit-store" class="bg-brand-sand border-t border-stone-200/80 py-14">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-stone-200/80 grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
-        <div class="reveal lg:col-span-2 space-y-4">
+        <div class="lg:col-span-2 space-y-4">
           <span class="text-xs font-bold uppercase tracking-widest text-brand-rose">Visit Our Anantapur Boutique</span>
-          <h3 class="font-serif text-3xl sm:text-4xl font-bold text-brand-ink">Try Before You Buy or Book via WhatsApp</h3>
+          <h3 data-text-reveal class="font-serif text-3xl sm:text-4xl font-bold text-brand-ink">Try Before You Buy or Book via WhatsApp</h3>
           <p class="text-brand-muted text-sm sm:text-base leading-relaxed">
             Located near Kovur Nagar / Ram Nagar Main Road, Anantapur. Enjoy air-conditioned trial rooms, a warm-lit selfie mirror corner, and <strong class="text-brand-ink">complimentary 24-hour tailoring adjustments</strong> on every ethnic and occasion outfit.
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-sm">
-            <div class="bg-brand-cream p-4 rounded-2xl border border-stone-200/70">
+            <div class="reveal bg-brand-cream p-4 rounded-2xl border border-stone-200/70" style="--reveal-delay: 90ms">
               <p class="font-bold text-brand-ink">📍 Boutique Address</p>
               <p class="text-brand-muted mt-1">1st Floor, Boutique Plaza, Kovur Nagar, Anantapur, Andhra Pradesh 515004</p>
             </div>
-            <div class="bg-brand-cream p-4 rounded-2xl border border-stone-200/70">
+            <div class="reveal bg-brand-cream p-4 rounded-2xl border border-stone-200/70" style="--reveal-delay: 170ms">
               <p class="font-bold text-brand-ink">🕒 Store Hours & Perks</p>
               <p class="text-brand-muted mt-1">Open Daily: 10:30 AM – 9:00 PM<br/>10% Student ID Discount (Mon–Fri)</p>
             </div>
@@ -266,7 +298,7 @@
           <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
             Get photos of fresh Bengaluru & Surat arrivals 24 hours before they hit the store racks. Limited 1 piece per size!
           </p>
-          <button onclick="openDirectWhatsAppInquiry()" data-sound="open" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-lg">
+          <button onclick="openDirectWhatsAppInquiry()" data-sound="open" data-magnetic="0.18" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-lg">
             <span>💬 Chat on WhatsApp Now</span>
           </button>
         </div>
@@ -274,17 +306,65 @@
     </div>
   </section>
 
+  <!-- Boutique FAQ — spring accordion -->
+  <section class="bg-brand-cream py-12 sm:py-16">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-8">
+        <span class="text-xs font-bold uppercase tracking-[0.18em] text-brand-rose">Good to know</span>
+        <h3 data-text-reveal class="font-serif text-3xl sm:text-4xl font-bold text-brand-ink mt-1">Boutique FAQs</h3>
+      </div>
+      <div class="space-y-3">
+        <div data-accordion-item class="reveal bg-white rounded-2xl border border-stone-200/80 overflow-hidden" style="--reveal-delay: 0ms">
+          <button type="button" data-accordion-trigger aria-expanded="false" class="w-full flex items-center justify-between gap-4 p-5 text-left font-semibold text-brand-ink hover:text-brand-rose transition">
+            <span>Can I try outfits before buying?</span>
+            <span class="accordion-icon text-brand-rose text-xl leading-none">+</span>
+          </button>
+          <div data-accordion-panel class="accordion-panel">
+            <p class="px-5 pb-5 text-sm text-brand-muted leading-relaxed">Yes. Our Kovur Nagar boutique has air-conditioned trial rooms and a warm-lit selfie mirror corner. Walk in during store hours and try any piece from the rack.</p>
+          </div>
+        </div>
+        <div data-accordion-item class="reveal bg-white rounded-2xl border border-stone-200/80 overflow-hidden" style="--reveal-delay: 80ms">
+          <button type="button" data-accordion-trigger aria-expanded="false" class="w-full flex items-center justify-between gap-4 p-5 text-left font-semibold text-brand-ink hover:text-brand-rose transition">
+            <span>How does WhatsApp ordering work?</span>
+            <span class="accordion-icon text-brand-rose text-xl leading-none">+</span>
+          </button>
+          <div data-accordion-panel class="accordion-panel">
+            <p class="px-5 pb-5 text-sm text-brand-muted leading-relaxed">Add pieces to your bag, enter your name and area, then send the order on WhatsApp. No advance online payment is needed — we confirm size availability and arrange delivery or store pickup.</p>
+          </div>
+        </div>
+        <div data-accordion-item class="reveal bg-white rounded-2xl border border-stone-200/80 overflow-hidden" style="--reveal-delay: 160ms">
+          <button type="button" data-accordion-trigger aria-expanded="false" class="w-full flex items-center justify-between gap-4 p-5 text-left font-semibold text-brand-ink hover:text-brand-rose transition">
+            <span>Is there a student discount?</span>
+            <span class="accordion-icon text-brand-rose text-xl leading-none">+</span>
+          </button>
+          <div data-accordion-panel class="accordion-panel">
+            <p class="px-5 pb-5 text-sm text-brand-muted leading-relaxed">Yes — show a valid student ID on weekdays (Mon–Fri) for an extra 10% off, on top of the launch offer. In-store and WhatsApp orders both qualify.</p>
+          </div>
+        </div>
+        <div data-accordion-item class="reveal bg-white rounded-2xl border border-stone-200/80 overflow-hidden" style="--reveal-delay: 240ms">
+          <button type="button" data-accordion-trigger aria-expanded="false" class="w-full flex items-center justify-between gap-4 p-5 text-left font-semibold text-brand-ink hover:text-brand-rose transition">
+            <span>Do you do tailoring adjustments?</span>
+            <span class="accordion-icon text-brand-rose text-xl leading-none">+</span>
+          </button>
+          <div data-accordion-panel class="accordion-panel">
+            <p class="px-5 pb-5 text-sm text-brand-muted leading-relaxed">Complimentary 24-hour tailoring adjustments are included on every ethnic and occasion outfit purchased at the boutique.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Footer -->
   <footer class="bg-brand-ink text-stone-400 text-xs py-8 px-4 border-t border-stone-800">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="reveal max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
       <p class="font-serif text-base text-white font-semibold">L2M Womens shoppy — Exclusive Women's Wear, Anantapur</p>
       <p>© 2026 L2M Womens shoppy Anantapur. Cash on Delivery (Anantapur City), UPI & In-Store Pickup Available.</p>
     </div>
   </footer>
 
   <!-- Slide-Out Shopping Bag Drawer -->
-  <div id="cart-overlay" onclick="toggleCart(false)" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden transition-opacity"></div>
-  <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-brand-cream z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+  <div id="cart-overlay" onclick="toggleCart(false)" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden opacity-0 transition-opacity duration-300"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-brand-cream z-50 shadow-2xl flex flex-col">
     <!-- Drawer Header -->
     <div class="p-5 bg-white border-b border-stone-200 flex items-center justify-between">
       <div>
@@ -299,7 +379,7 @@
     </div>
 
     <!-- Drawer Items List -->
-    <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-4">
+    <div id="cart-items-container" data-native-scroll class="flex-1 overflow-y-auto p-5 space-y-4">
       <!-- Cart items injected here -->
     </div>
 
@@ -343,6 +423,7 @@
       <button
         onclick="checkoutViaWhatsApp()"
         data-sound="add"
+        data-magnetic="0.16"
         class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl text-sm sm:text-base shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition"
       >
         <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
@@ -355,7 +436,7 @@
 
   <!-- Store WhatsApp Number Setup Modal (So the owner can immediately test/customize their number) -->
   <div id="settings-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 space-y-4">
+    <div class="spring-panel bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-stone-200 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-serif text-2xl font-bold text-brand-ink">Store Owner Settings</h3>
         <button onclick="toggleSettingsModal(false)" class="p-1.5 rounded-lg hover:bg-stone-100 text-brand-muted">✕</button>
@@ -381,15 +462,15 @@
 
   <!-- Product Quick View Modal -->
   <div id="quick-view-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
-    <div id="quick-view-panel" class="animate-modal bg-white rounded-3xl w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl border border-stone-200 p-5 sm:p-7">
+    <div id="quick-view-panel" class="spring-panel bg-white rounded-3xl w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl border border-stone-200 p-5 sm:p-7">
       <div class="flex items-start justify-between gap-4 mb-5">
         <span class="text-xs font-bold uppercase tracking-[0.18em] text-brand-rose">Boutique Quick View</span>
         <button onclick="closeQuickView()" data-sound="close" class="p-2 rounded-xl hover:bg-stone-100 text-brand-muted" aria-label="Close quick view">✕</button>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div id="qv-media" class="qv-media relative rounded-2xl overflow-hidden bg-stone-100 aspect-[4/5]">
-          <img id="qv-image" src="" alt="" class="product-photo front-photo" />
-          <img id="qv-back-image" src="" alt="" class="product-photo back-photo" />
+          <img id="qv-image" src="" alt="" decoding="async" class="product-photo front-photo" />
+          <img id="qv-back-image" src="" alt="" decoding="async" class="product-photo back-photo" />
           <button onclick="toggleQuickViewImage()" data-sound="tick" class="absolute bottom-3 left-3 z-10 bg-white/95 text-brand-ink text-[10px] font-bold px-3 py-2 rounded-full shadow-sm hover:text-brand-rose transition">
             <span id="qv-view-label">Back View</span>
           </button>
@@ -403,13 +484,22 @@
             <p class="text-[11px] font-semibold text-brand-muted mb-2">Select Size</p>
             <div id="qv-sizes" class="flex items-center gap-2"></div>
           </div>
-          <button onclick="addToCartFromQuickView()" data-sound="add" class="w-full bg-brand-rose hover:bg-brand-rose-dark text-white font-semibold py-3.5 rounded-xl text-sm transition">
-            Add to Bag
+          <button onclick="addToCartFromQuickView(this)" data-sound="add" data-magnetic="0.16" class="add-btn w-full bg-brand-rose hover:bg-brand-rose-dark text-white font-semibold py-3.5 rounded-xl text-sm transition flex items-center justify-center">
+            <span class="btn-label">Add to Bag</span>
+            <span class="btn-check"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg> Added to Bag</span>
           </button>
         </div>
       </div>
     </div>
   </div>
+
+  <!-- Install App -->
+  <button id="install-app" onclick="installApp()" data-sound="open" aria-label="Install L2M Boutique app" class="hidden fixed bottom-20 right-5 z-40 bg-brand-rose hover:bg-brand-rose-dark text-white shadow-lg px-4 py-3 rounded-full text-xs font-bold flex items-center gap-2 transition">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M5 17v3h14v-3" />
+    </svg>
+    Install App
+  </button>
 
   <!-- Back to Top -->
   <button id="back-to-top" onclick="scrollToTop()" data-sound="tap" aria-label="Back to top" class="fixed bottom-5 right-5 z-40 w-11 h-11 rounded-full bg-brand-ink text-white shadow-lg flex items-center justify-center transition-all duration-300 opacity-0 translate-y-3 pointer-events-none hover:bg-brand-rose">

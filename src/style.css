@@ -13,6 +13,11 @@
   --color-brand-muted: #6b6266;
 }
 
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 /* Custom scrollbar & subtle animations */
 ::-webkit-scrollbar {
   width: 6px;
@@ -35,34 +40,79 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 .animate-card {
   animation: fadeSlideUp 0.35s ease-out forwards;
 }
 
+/* ---------- Scroll reveals ---------- */
 .reveal {
   opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(var(--reveal-x, 0px), var(--reveal-y, 28px), 0)
+    scale(var(--reveal-scale, 1));
+  transition:
+    opacity 0.75s var(--ease-out) var(--reveal-delay, 0ms),
+    transform 0.85s var(--ease-out) var(--reveal-delay, 0ms);
+}
+.reveal:not(.is-visible) {
   will-change: opacity, transform;
 }
+#product-grid .reveal {
+  transition-duration: 0.5s, 0.55s;
+}
 .reveal-right {
-  transform: translateX(36px);
+  --reveal-x: 38px;
+  --reveal-y: 0px;
+}
+.reveal-left {
+  --reveal-x: -38px;
+  --reveal-y: 0px;
+}
+.reveal-scale {
+  --reveal-scale: 0.94;
 }
 .reveal.is-visible {
   opacity: 1;
-  transform: none;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
 }
 
+/* ---------- Masked line-by-line text reveals ---------- */
+.tr-word {
+  display: inline-block;
+}
+.tr-line {
+  display: block;
+  overflow: hidden;
+}
+.tr-line-inner {
+  display: block;
+  opacity: 0;
+  transform: translate3d(0, 110%, 0);
+  transition:
+    transform 0.9s var(--ease-out) calc(var(--line-index, 0) * 95ms),
+    opacity 0.75s ease calc(var(--line-index, 0) * 95ms);
+}
+[data-text-reveal]:not(.is-visible) .tr-line-inner {
+  will-change: transform, opacity;
+}
+[data-text-reveal].is-visible .tr-line-inner {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+/* ---------- Product media zoom + secondary-view crossfade ---------- */
 .product-media .product-photo,
 .qv-media .product-photo {
   position: absolute;
@@ -70,44 +120,331 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    opacity 0.55s ease,
+    transform 0.7s var(--ease-out);
+}
+.product-media:hover .product-photo,
+.product-media.show-back .product-photo,
+.qv-media:hover .product-photo,
+.qv-media.show-back .product-photo {
+  will-change: opacity, transform;
 }
 .product-media .back-photo,
 .qv-media .back-photo {
   opacity: 0;
 }
-.product-media:hover:not(.view-locked) .front-photo {
+.product-media:hover:not(.view-locked) .front-photo,
+.qv-media:hover:not(.view-locked) .front-photo {
   opacity: 0;
 }
-.product-media:hover:not(.view-locked) .back-photo {
+.product-media:hover:not(.view-locked) .back-photo,
+.qv-media:hover:not(.view-locked) .back-photo {
   opacity: 1;
 }
-.product-media.show-back .front-photo {
-  opacity: 0;
-}
-.product-media.show-back .back-photo {
-  opacity: 1;
-}
-.product-media:hover .product-photo {
-  transform: scale(1.05);
-}
+.product-media.show-back .front-photo,
 .qv-media.show-back .front-photo {
   opacity: 0;
 }
+.product-media.show-back .back-photo,
 .qv-media.show-back .back-photo {
   opacity: 1;
 }
+.product-media:hover .product-photo,
+.qv-media:hover .product-photo {
+  transform: scale(1.08);
+}
 
+/* ---------- 3D tilt + radial spotlight ---------- */
+.tilt-card {
+  position: relative;
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+    translate3d(0, 0, 0);
+  transform-style: preserve-3d;
+  transition: transform 0.55s var(--ease-out);
+}
+.tilt-card.is-tilting {
+  transition-duration: 0.1s;
+  will-change: transform;
+}
+.card-spotlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 320px;
+  height: 320px;
+  margin: -160px 0 0 -160px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(159, 58, 85, 0.2), transparent 70%);
+  transform: translate3d(var(--sx, -600px), var(--sy, -600px), 0);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 0.35s ease;
+}
+.tilt-card:hover .card-spotlight {
+  opacity: 1;
+  will-change: transform, opacity;
+}
+
+/* ---------- Magnetic buttons + tactile press ---------- */
+[data-magnetic] {
+  --mx: 0px;
+  --my: 0px;
+  --press-scale: 1;
+  transform: translate3d(var(--mx), var(--my), 0) scale(var(--press-scale));
+  transition: transform 0.42s var(--ease-out);
+}
+[data-magnetic].is-magnetized {
+  transition-duration: 0.12s;
+  will-change: transform;
+}
+[data-magnetic]:active {
+  --press-scale: 0.96;
+  transition-duration: 0.1s;
+}
+[data-magnetic] > * {
+  transform: translate3d(calc(var(--mx) * -0.18), calc(var(--my) * -0.18), 0);
+  transition: transform 0.42s var(--ease-out);
+}
+[data-magnetic].is-magnetized > * {
+  transition-duration: 0.12s;
+}
+button:active:not([data-magnetic]):not(:disabled):not(#back-to-top):not(#install-app),
+a:active:not([data-magnetic]) {
+  transform: scale(0.96);
+}
+
+/* ---------- Add-to-bag morph ---------- */
+.add-btn {
+  position: relative;
+  overflow: hidden;
+}
+.add-btn .btn-label,
+.add-btn .btn-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition:
+    transform 0.35s var(--ease-out),
+    opacity 0.25s ease;
+}
+.add-btn .btn-check {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translate3d(0, 12px, 0) scale(0.7);
+}
+.add-btn.is-added .btn-label {
+  opacity: 0;
+  transform: translate3d(0, -12px, 0) scale(0.9);
+}
+.add-btn.is-added .btn-check {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 0.55s var(--ease-spring),
+    opacity 0.25s ease;
+}
+.add-btn.is-added {
+  background: #15803d;
+  color: #fff;
+  border-color: #15803d;
+}
+
+/* ---------- Spring panels (modals + drawer) ---------- */
+.spring-panel {
+  transform: translate3d(0, var(--spring-y, 18px), 0) scale(var(--spring-scale, 0.94));
+  opacity: var(--spring-opacity, 0);
+  will-change: transform, opacity;
+}
+#cart-drawer {
+  transform: translate3d(100%, 0, 0);
+  will-change: transform;
+}
+
+/* ---------- Accordion spring ---------- */
+.accordion-panel {
+  height: 0;
+  overflow: hidden;
+}
+.accordion-icon {
+  transition: transform 0.45s var(--ease-out);
+}
+[data-accordion-item].is-open .accordion-icon {
+  transform: rotate(45deg);
+}
+
+/* ---------- Draggable featured carousel ---------- */
+.featured-viewport {
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.featured-track {
+  display: flex;
+  gap: 1rem;
+  will-change: transform;
+  touch-action: pan-y;
+  user-select: none;
+}
+.featured-track.is-dragging {
+  cursor: grabbing;
+}
+.featured-item {
+  flex: 0 0 auto;
+  width: 250px;
+}
+@media (min-width: 640px) {
+  .featured-item {
+    width: 290px;
+  }
+}
+
+/* ---------- Hero mesh background ---------- */
+.mesh-blob {
+  position: absolute;
+  pointer-events: none;
+  transform: translate3d(var(--mesh-x, 0px), var(--mesh-y, 0px), 0);
+}
+.mesh-shape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  filter: blur(44px);
+  will-change: transform;
+}
+@keyframes meshFloatA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(32px, -26px, 0) scale(1.1);
+  }
+}
+@keyframes meshFloatB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  50% {
+    transform: translate3d(-28px, 30px, 0) scale(1);
+  }
+}
+.mesh-blob-a {
+  animation: meshFloatA 19s ease-in-out infinite;
+}
+.mesh-blob-b {
+  animation: meshFloatB 23s ease-in-out infinite;
+}
+
+/* ---------- Parallax layers ---------- */
+.parallax-media,
+[data-parallax] {
+  will-change: transform;
+}
+.parallax-media {
+  transform-origin: center;
+}
+
+/* ---------- Custom cursor ---------- */
+#cursor-dot,
+#cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  border-radius: 9999px;
+  opacity: 0;
+  will-change: transform;
+}
+#cursor-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--color-brand-rose);
+  mix-blend-mode: difference;
+}
+#cursor-ring {
+  width: 34px;
+  height: 34px;
+  mix-blend-mode: difference;
+  transition: opacity 0.3s ease;
+}
+#cursor-ring span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(159, 58, 85, 0.75);
+  border-radius: inherit;
+  transform: scale(var(--ring-scale, 1));
+  transition:
+    transform 0.4s var(--ease-out),
+    background-color 0.35s ease,
+    border-color 0.35s ease;
+}
+body.cursor-visible #cursor-dot,
+body.cursor-visible #cursor-ring {
+  opacity: 1;
+}
+body.cursor-link #cursor-ring span {
+  --ring-scale: 1.7;
+  background: rgba(159, 58, 85, 0.1);
+  border-color: rgba(159, 58, 85, 1);
+}
+body.cursor-image #cursor-ring {
+  mix-blend-mode: overlay;
+}
+body.cursor-image #cursor-ring span {
+  --ring-scale: 2.3;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.9);
+}
+body.has-custom-cursor,
+body.has-custom-cursor * {
+  cursor: none !important;
+}
+body.has-custom-cursor input,
+body.has-custom-cursor textarea {
+  cursor: text !important;
+}
+body.has-custom-cursor select {
+  cursor: pointer !important;
+}
+
+/* ---------- Pause hover effects while the page is moving ---------- */
+body.is-scrolling .product-media:hover:not(.show-back):not(.view-locked) .front-photo,
+body.is-scrolling .qv-media:hover:not(.show-back) .front-photo {
+  opacity: 1;
+}
+body.is-scrolling .product-media:hover:not(.show-back):not(.view-locked) .back-photo,
+body.is-scrolling .qv-media:hover:not(.show-back) .back-photo {
+  opacity: 0;
+}
+body.is-scrolling .product-media:hover .product-photo,
+body.is-scrolling .qv-media:hover .product-photo {
+  transform: none;
+}
+body.is-scrolling .tilt-card,
+body.is-scrolling [data-magnetic] {
+  transform: none;
+}
+body.is-scrolling .tilt-card:hover .card-spotlight {
+  opacity: 0;
+}
+
+/* ---------- Chrome state ---------- */
 #site-header.is-scrolled {
   box-shadow: 0 8px 30px rgba(31, 27, 29, 0.08);
   border-color: rgba(159, 58, 85, 0.18);
 }
-
-.parallax-media {
+#scroll-progress {
+  transform: scaleX(0);
+  transform-origin: left center;
   will-change: transform;
-  transform-origin: center;
 }
-
 #back-to-top.is-visible {
   opacity: 1;
   transform: translateY(0);
@@ -117,11 +454,11 @@
 @keyframes modalPop {
   from {
     opacity: 0;
-    transform: translateY(18px) scale(0.97);
+    transform: translate3d(0, 18px, 0) scale(0.97);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 .animate-modal {
@@ -149,50 +486,45 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
-#face-cursor {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 9999;
-  pointer-events: none;
-  font-size: 22px;
-  line-height: 1;
-  filter: drop-shadow(0 2px 3px rgba(31, 27, 29, 0.28));
-  transform: translate3d(-100px, -100px, 0);
-}
-#face-cursor span {
-  display: block;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-#face-cursor.is-active span {
-  transform: scale(1.3) rotate(-10deg);
-}
-.has-face-cursor,
-.has-face-cursor * {
-  cursor: none !important;
-}
-.has-face-cursor #face-cursor {
-  display: block;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-  .ripple {
-    display: none;
+  .reveal,
+  [data-text-reveal],
+  .tr-line-inner {
+    opacity: 1 !important;
+    transform: none !important;
   }
-  .animate-modal,
-  .animate-card {
-    animation: none;
+  .tilt-card,
+  [data-magnetic],
+  [data-magnetic] > *,
+  [data-parallax],
+  .parallax-media,
+  .mesh-blob,
+  .featured-track {
+    transform: none !important;
+    transition: none !important;
   }
-  #face-cursor span {
-    transition: none;
+  .card-spotlight,
+  .ripple,
+  #cursor-dot,
+  #cursor-ring {
+    display: none !important;
+  }
+  body.has-custom-cursor,
+  body.has-custom-cursor * {
+    cursor: auto !important;
+  }
+  .featured-viewport {
+    overflow-x: auto;
   }
 }
