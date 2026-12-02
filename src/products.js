@@ -152,7 +152,7 @@ export const PRODUCTS = [
         badge: "Only 1 Set Left",
         fabric: "Raw Silk with Pearl Work",
         sizes: ["S", "M", "L"],
-        image: "https://images.unsplash.com/photo-1594463750939-ebb28c3f7f75?auto=format&fit=crop&w=700&q=80",
+        image: "https://images.pexels.com/photos/28210864/pexels-photo-28210864.jpeg?auto=compress&cs=tinysrgb&w=700",
         backImage: "https://images.pexels.com/photos/37628619/pexels-photo-37628619.jpeg?auto=compress&cs=tinysrgb&w=700"
       },
       {
