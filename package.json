@@ -1,9 +1,9 @@
 {
-  "name": "l2m-womens-shoppy",
+  "name": "l2m-womens-street",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "L2M Womens shoppy — exclusive women's boutique storefront for Anantapur",
+  "description": "L2M Women's Street — Uniquely You. Exclusively L2M. Women's street storefront for Anantapur",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

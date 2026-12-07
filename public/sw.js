@@ -1,4 +1,4 @@
-const CACHE_NAME = "l2m-boutique-v1";
+const CACHE_NAME = "l2m-womens-street-v1";
 const APP_SHELL = [
   "/",
   "/index.html",

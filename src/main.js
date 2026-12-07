@@ -3,7 +3,7 @@ import { PRODUCTS } from "./products.js";
 
     // 1. Store Configuration (Replace default number with your actual Anantapur store WhatsApp number)
     const STORE_CONFIG = {
-      name: "L2M Womens shoppy ANANTAPUR",
+      name: "L2M Women's Street ANANTAPUR",
       whatsappNumber: localStorage.getItem("aura_store_whatsapp") || "919491132945"
     };
 
@@ -588,7 +588,7 @@ import { PRODUCTS } from "./products.js";
       button.addEventListener("appinstalled", () => {
         button.classList.add("hidden");
         installPrompt = null;
-        showToast("L2M Boutique installed on your device");
+        showToast("L2M Women's Street installed on your device");
       });
     }
 
@@ -599,7 +599,7 @@ import { PRODUCTS } from "./products.js";
         const choice = await installPrompt.userChoice;
         installPrompt = null;
         button.classList.add("hidden");
-        if (choice.outcome === "accepted") showToast("Installing L2M Boutique…");
+        if (choice.outcome === "accepted") showToast("Installing L2M Women's Street…");
         return;
       }
       showToast("On iPhone: tap Share, then 'Add to Home Screen'");
