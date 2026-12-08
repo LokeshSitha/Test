@@ -1,7 +1,14 @@
-const CACHE_NAME = "l2m-womens-street-v1";
+const CACHE_NAME = "l2m-womens-street-v2";
 const APP_SHELL = [
   "/",
   "/index.html",
+  "/shop.html",
+  "/collection.html",
+  "/product.html",
+  "/about.html",
+  "/contact.html",
+  "/cart.html",
+  "/checkout.html",
   "/manifest.webmanifest",
   "/icon-192.png",
   "/icon-512.png",
@@ -39,10 +46,12 @@ self.addEventListener("fetch", event => {
       fetch(request)
         .then(response => {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put("/index.html", copy));
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
           return response;
         })
-        .catch(() => caches.match("/index.html"))
+        .catch(() =>
+          caches.match(request).then(hit => hit || caches.match("/index.html"))
+        )
     );
     return;
   }

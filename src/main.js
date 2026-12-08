@@ -484,6 +484,10 @@ import { PRODUCTS } from "./products.js";
         speed: parseFloat(el.dataset.parallax) || 0,
         scale: parseFloat(el.dataset.parallaxScale) || 1
       }));
+      const scroll3dItems = Array.from(document.querySelectorAll("[data-scroll3d]")).map(el => ({
+        el,
+        strength: parseFloat(el.dataset.scroll3d) || 1
+      }));
       let ticking = false;
 
       function update() {
@@ -502,6 +506,19 @@ import { PRODUCTS } from "./products.js";
             const delta = rect.top + rect.height / 2 - viewportHeight / 2;
             const offset = -delta * item.speed;
             item.el.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0) scale(${item.scale})`;
+          });
+
+          scroll3dItems.forEach(item => {
+            const rect = item.el.getBoundingClientRect();
+            if (rect.bottom < -200 || rect.top > viewportHeight + 200) return;
+            const delta = (rect.top + rect.height / 2 - viewportHeight / 2) / (viewportHeight / 2);
+            const progressRatio = Math.max(-1.1, Math.min(1.1, delta));
+            const rx = progressRatio * 6 * item.strength;
+            const z = -Math.abs(progressRatio) * 32 * item.strength;
+            const s = 1 - Math.abs(progressRatio) * 0.012 * item.strength;
+            item.el.style.setProperty("--s3d-rx", `${rx.toFixed(2)}deg`);
+            item.el.style.setProperty("--s3d-z", `${z.toFixed(1)}px`);
+            item.el.style.setProperty("--s3d-s", s.toFixed(4));
           });
         }
         ticking = false;
@@ -535,6 +552,10 @@ import { PRODUCTS } from "./products.js";
         prefersReducedMotion.addEventListener("change", () => {
           if (prefersReducedMotion.matches) {
             parallaxItems.forEach(item => { item.el.style.transform = ""; });
+            scroll3dItems.forEach(item => {
+              ["--s3d-rx", "--s3d-z", "--s3d-s"].forEach(name => item.el.style.removeProperty(name));
+            });
+            document.querySelectorAll(".featured-item").forEach(el => { el.style.transform = ""; });
             document.querySelectorAll("[data-magnetic], .tilt-card").forEach(el => {
               ["--mx", "--my", "--rx", "--ry", "--sx", "--sy"].forEach(name => el.style.removeProperty(name));
             });
@@ -546,6 +567,7 @@ import { PRODUCTS } from "./products.js";
             initMagnetic();
             initTilt();
             update();
+            updateFeaturedDepth();
           }
         });
       }
@@ -830,6 +852,7 @@ import { PRODUCTS } from "./products.js";
                   <span class="btn-label">+ Add to Bag (${currentSize})</span>
                   <span class="btn-check"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg> Added to Bag</span>
                 </button>
+                <a href="product.html?id=${product.id}" class="block text-center text-[11px] font-semibold text-brand-rose hover:text-brand-rose-dark mt-2 transition">View full details →</a>
               </div>
               <span class="card-spotlight" aria-hidden="true"></span>
             </div>
@@ -886,6 +909,24 @@ import { PRODUCTS } from "./products.js";
       return Math.max(0, track.scrollWidth - viewport.clientWidth);
     }
 
+    function updateFeaturedDepth() {
+      if (prefersReducedMotion.matches) return;
+      const track = document.getElementById("featured-track");
+      const viewport = document.getElementById("featured-viewport");
+      if (!track || !viewport) return;
+      const vpRect = viewport.getBoundingClientRect();
+      const vpWidth = vpRect.width || 1;
+      const vpCenter = vpRect.left + vpWidth / 2;
+      Array.from(track.children).forEach(item => {
+        const center = vpRect.left + item.offsetLeft + item.offsetWidth / 2 + featured.offset;
+        const rel = Math.max(-1.3, Math.min(1.3, ((center - vpCenter) / vpWidth) * 2));
+        const ry = -rel * 12;
+        const z = -Math.abs(rel) * 70;
+        const s = 1 - Math.abs(rel) * 0.05;
+        item.style.transform = `rotateY(${ry.toFixed(2)}deg) translateZ(${z.toFixed(1)}px) scale(${s.toFixed(3)})`;
+      });
+    }
+
     function applyFeatured(offset, animate = true) {
       const track = document.getElementById("featured-track");
       if (!track) return;
@@ -894,6 +935,7 @@ import { PRODUCTS } from "./products.js";
         ? "transform 0.55s var(--ease-out)"
         : "none";
       track.style.transform = `translate3d(${featured.offset.toFixed(1)}px, 0, 0)`;
+      updateFeaturedDepth();
     }
 
     function slideFeatured(direction) {

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop All | L2M Women's Street — Anantapur</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#9f3a55" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="module" src="/src/pages/shop.js"></script>
+</head>
+<body class="bg-brand-cream text-brand-ink font-sans antialiased selection:bg-brand-rose selection:text-white">
+  <div id="app-header"></div>
+
+  <!-- Page hero -->
+  <section class="relative overflow-hidden bg-brand-sand border-b border-stone-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 text-center">
+      <span class="text-xs font-bold uppercase tracking-[0.2em] text-brand-rose">The Complete Edit</span>
+      <h1 class="font-serif text-4xl sm:text-5xl font-bold text-brand-ink mt-2">Shop All</h1>
+      <p class="text-brand-muted text-sm sm:text-base max-w-2xl mx-auto mt-3 leading-relaxed">
+        Filter by category, size, colour and price to find your next signature look. Every piece is a limited single set.
+      </p>
+    </div>
+  </section>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <div class="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8">
+      <!-- Filters -->
+      <aside class="lg:sticky lg:top-28 h-max space-y-6">
+        <div class="bg-white rounded-3xl border border-stone-200/80 p-5 space-y-6">
+          <div class="flex items-center justify-between">
+            <h2 class="font-serif text-xl font-bold text-brand-ink">Filters</h2>
+            <button id="clear-filters" type="button" class="text-xs font-semibold text-brand-rose hover:text-brand-rose-dark">Clear all</button>
+          </div>
+
+          <div>
+            <label for="shop-search" class="block text-xs font-bold uppercase tracking-widest text-brand-muted mb-2">Search</label>
+            <div class="relative">
+              <input id="shop-search" type="text" placeholder="Kurtis, shirts, gowns..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-brand-cream border border-stone-200 text-sm focus:outline-none focus:border-brand-rose transition" />
+              <svg class="w-4 h-4 text-brand-muted absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+            </div>
+          </div>
+
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-brand-muted mb-2">Category</p>
+            <div id="category-filters" class="space-y-2"></div>
+          </div>
+
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-brand-muted mb-2">Size</p>
+            <div id="size-filters" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-brand-muted mb-2">Colour</p>
+            <div id="color-filters" class="flex flex-wrap gap-2.5"></div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <p class="text-xs font-bold uppercase tracking-widest text-brand-muted">Max Price</p>
+              <span id="price-value" class="text-xs font-bold text-brand-ink">₹2,700</span>
+            </div>
+            <input id="price-range" type="range" class="w-full accent-[#9f3a55]" />
+            <div class="flex justify-between text-[10px] text-brand-muted mt-1"><span>₹700</span><span>₹2,700</span></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Results -->
+      <section>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <p id="results-count" class="text-sm text-brand-muted">Loading pieces…</p>
+          <div class="flex items-center gap-3">
+            <label for="shop-sort" class="text-xs font-semibold text-brand-muted">Sort</label>
+            <select id="shop-sort" class="px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm font-medium text-brand-ink focus:outline-none focus:border-brand-rose">
+              <option value="featured">Featured</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+              <option value="discount">Biggest Discount</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="active-filters" class="flex flex-wrap gap-2 mb-5"></div>
+
+        <div id="shop-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+
+        <div id="shop-empty" class="hidden text-center py-16 bg-white rounded-3xl border border-stone-200">
+          <p class="font-serif text-2xl font-bold text-brand-ink">No matching outfits found</p>
+          <p class="text-sm text-brand-muted mt-1">Try adjusting your filters or clearing your search.</p>
+          <button type="button" onclick="document.getElementById('clear-filters').click()" class="mt-4 bg-brand-rose text-white px-5 py-2.5 rounded-xl text-sm font-semibold">View All Outfits</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+</body>
+</html>

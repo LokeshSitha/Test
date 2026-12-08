@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Collections | L2M Women's Street — Anantapur</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#9f3a55" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="module" src="/src/pages/collection.js"></script>
+</head>
+<body class="bg-brand-cream text-brand-ink font-sans antialiased selection:bg-brand-rose selection:text-white">
+  <div id="app-header"></div>
+
+  <section class="relative overflow-hidden bg-brand-sand border-b border-stone-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 text-center">
+      <span class="text-xs font-bold uppercase tracking-[0.2em] text-brand-rose">Curated Edits</span>
+      <h1 class="font-serif text-4xl sm:text-5xl font-bold text-brand-ink mt-2">The Collections</h1>
+      <p class="text-brand-muted text-sm sm:text-base max-w-2xl mx-auto mt-3 leading-relaxed">
+        Three mood-led edits — street-ready western, celebration ethnic and statement occasion wear. Each piece is a limited single set.
+      </p>
+    </div>
+  </section>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-16">
+    <div id="collection-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-6"></div>
+
+    <section>
+      <div class="flex items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-[0.18em] text-brand-rose">Most loved</span>
+          <h2 class="font-serif text-3xl font-bold text-brand-ink mt-1">Best Sellers</h2>
+        </div>
+        <a href="shop.html" class="text-sm font-semibold text-brand-rose hover:text-brand-rose-dark">Shop all →</a>
+      </div>
+      <div id="best-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"></div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+</body>
+</html>

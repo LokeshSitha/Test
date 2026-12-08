@@ -33,15 +33,21 @@
   ],
   "shortcuts": [
     {
-      "name": "Shop Collection",
+      "name": "Shop All",
       "short_name": "Shop",
-      "url": "/#collection",
+      "url": "/shop.html",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Visit Store",
-      "short_name": "Visit",
-      "url": "/#visit-store",
+      "name": "Collections",
+      "short_name": "Collections",
+      "url": "/collection.html",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Contact",
+      "short_name": "Contact",
+      "url": "/contact.html",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     }
   ]

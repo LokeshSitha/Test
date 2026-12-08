@@ -280,10 +280,13 @@ a:active:not([data-magnetic]) {
 .featured-viewport {
   overflow: hidden;
   touch-action: pan-y;
+  perspective: 1200px;
 }
 .featured-track {
   display: flex;
   gap: 1rem;
+  position: relative;
+  transform-style: preserve-3d;
   will-change: transform;
   touch-action: pan-y;
   user-select: none;
@@ -294,6 +297,8 @@ a:active:not([data-magnetic]) {
 .featured-item {
   flex: 0 0 auto;
   width: 250px;
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 @media (min-width: 640px) {
   .featured-item {
@@ -347,6 +352,15 @@ a:active:not([data-magnetic]) {
 }
 .parallax-media {
   transform-origin: center;
+}
+
+/* ---------- Scroll-driven 3D lift ---------- */
+[data-scroll3d] {
+  transform: perspective(1100px) rotateX(var(--s3d-rx, 0deg))
+    translate3d(0, 0, var(--s3d-z, 0px)) scale(var(--s3d-s, 1));
+  transform-origin: center center;
+  backface-visibility: hidden;
+  will-change: transform;
 }
 
 /* ---------- Custom cursor ---------- */
@@ -510,7 +524,9 @@ a {
   [data-parallax],
   .parallax-media,
   .mesh-blob,
-  .featured-track {
+  .featured-track,
+  .featured-item,
+  [data-scroll3d] {
     transform: none !important;
     transition: none !important;
   }

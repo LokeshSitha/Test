@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact | L2M Women's Street — Anantapur</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#9f3a55" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="module" src="/src/pages/contact.js"></script>
+</head>
+<body class="bg-brand-cream text-brand-ink font-sans antialiased selection:bg-brand-rose selection:text-white">
+  <div id="app-header"></div>
+
+  <section class="relative overflow-hidden bg-brand-sand border-b border-stone-200/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 text-center">
+      <span class="text-xs font-bold uppercase tracking-[0.2em] text-brand-rose">We'd love to hear from you</span>
+      <h1 class="font-serif text-4xl sm:text-5xl font-bold text-brand-ink mt-2">Contact Us</h1>
+      <p class="text-brand-muted text-sm sm:text-base max-w-2xl mx-auto mt-3 leading-relaxed">
+        Questions about sizing, stock or styling? Message us on WhatsApp or drop a note below — we usually reply within a day.
+      </p>
+    </div>
+  </section>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <div class="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-8">
+      <!-- Form -->
+      <form id="contact-form" class="reveal bg-white rounded-3xl border border-stone-200/80 p-6 sm:p-8 space-y-4">
+        <h2 class="font-serif text-2xl font-bold text-brand-ink">Send a message</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="name" class="block text-xs font-bold uppercase tracking-widest text-brand-muted mb-1.5">Name</label>
+            <input id="name" name="name" type="text" placeholder="Priya Reddy" class="w-full px-4 py-3 rounded-xl bg-brand-cream border border-stone-200 text-sm focus:outline-none focus:border-brand-rose transition" />
+          </div>
+          <div>
+            <label for="email" class="block text-xs font-bold uppercase tracking-widest text-brand-muted mb-1.5">Email</label>
+            <input id="email" name="email" type="email" placeholder="you@email.com" class="w-full px-4 py-3 rounded-xl bg-brand-cream border border-stone-200 text-sm focus:outline-none focus:border-brand-rose transition" />
+          </div>
+        </div>
+        <div>
+          <label for="phone" class="block text-xs font-bold uppercase tracking-widest text-brand-muted mb-1.5">Phone (optional)</label>
+          <input id="phone" name="phone" type="tel" placeholder="+91 98765 43210" class="w-full px-4 py-3 rounded-xl bg-brand-cream border border-stone-200 text-sm focus:outline-none focus:border-brand-rose transition" />
+        </div>
+        <div>
+          <label for="message" class="block text-xs font-bold uppercase tracking-widest text-brand-muted mb-1.5">Message</label>
+          <textarea id="message" name="message" rows="5" placeholder="Tell us what you're looking for..." class="w-full px-4 py-3 rounded-xl bg-brand-cream border border-stone-200 text-sm focus:outline-none focus:border-brand-rose transition resize-none"></textarea>
+        </div>
+        <button type="submit" class="w-full sm:w-auto bg-brand-rose hover:bg-brand-rose-dark text-white font-bold px-7 py-3.5 rounded-xl text-sm shadow-md shadow-brand-rose/20 transition">Send via WhatsApp</button>
+        <p class="text-[11px] text-brand-muted">Opens WhatsApp with your message pre-filled. Send it there to reach us.</p>
+      </form>
+
+      <!-- Info -->
+      <div class="space-y-4">
+        <div class="reveal bg-brand-ink text-brand-cream rounded-3xl p-6 sm:p-8 space-y-4">
+          <h2 class="font-serif text-2xl font-bold">Visit the boutique</h2>
+          <p class="text-sm text-stone-300 leading-relaxed">1st Floor, Boutique Plaza, Kovur Nagar, Anantapur, Andhra Pradesh 515004</p>
+          <p class="text-sm text-stone-300">🕒 Open Daily: 10:30 AM – 9:00 PM</p>
+          <div class="space-y-2 pt-2">
+            <button id="contact-whatsapp" type="button" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 transition">💬 Chat on WhatsApp</button>
+            <a href="https://www.google.com/maps/dir/?api=1&amp;destination=1st+Floor%2C+Boutique+Plaza%2C+Kovur+Nagar%2C+Anantapur%2C+Andhra+Pradesh+515004" target="_blank" rel="noopener noreferrer" class="w-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold py-3.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 transition">📍 Get Directions</a>
+          </div>
+        </div>
+        <div class="reveal bg-white rounded-3xl border border-stone-200/80 p-6 grid grid-cols-1 gap-3 text-sm">
+          <div class="flex items-center justify-between"><span class="text-brand-muted">Email</span><a href="mailto:hello@l2mstreet.in" class="font-semibold text-brand-ink hover:text-brand-rose">hello@l2mstreet.in</a></div>
+          <div class="flex items-center justify-between"><span class="text-brand-muted">Phone</span><a href="tel:+919491132945" class="font-semibold text-brand-ink hover:text-brand-rose">+91 94911 32945</a></div>
+          <div class="flex items-center justify-between"><span class="text-brand-muted">Instagram</span><span class="font-semibold text-brand-ink">@l2m.womens.street</span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="app-footer"></div>
+</body>
+</html>
